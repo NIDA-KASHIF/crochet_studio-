@@ -4,7 +4,7 @@
 
 Crochet Studio is a free, installable app for every crocheter, whether you crochet for fun or run a small crochet business. Orders, pricing, ready replies for customers, a row counter and the charts you reach for every day, all in one place on your phone.
 
-**Get the app:** Crochet Studio is a paid app (Rs 500 in Pakistan · $20 worldwide, one-time). Send a DM with the word **STUDIO** to [@The_Crocheted_knot](https://www.instagram.com/the_crocheted_knot/) to get your link and personal access code.
+**Get the app:** Crochet Studio is a paid app (Rs 500 in Pakistan · $20 worldwide, one-time). See https://nida-kashif.github.io/crochet_studio-/buy.html, or send a DM with the word **STUDIO** to [@The_Crocheted_knot](https://www.instagram.com/the_crocheted_knot/) to get your link and personal access code.
 
 ---
 
