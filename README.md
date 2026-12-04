@@ -21,6 +21,15 @@ Crochet Studio is a free, installable app for every crocheter, whether you croch
 - Shows how much is still due and how many days are left
 - **Message** button: picks the right ready message for the order's status and opens it in WhatsApp
 
+### 📖 Patterns
+- Save every project with up to **4 photos of the finished piece**
+- Category, status (Planning, In progress, Finished), level, yarn, hook size, finished size and gauge
+- **Stitches used:** tap the stitches the pattern needs; their full names (US or UK terms) are added for you
+- **Start:** a magic ring or a number of chains
+- **Row by row:** write each row or round with its stitch count, add stitches with one tap, repeat a row with one tap
+- Notes for assembly, colour changes and tips
+- Copy or share the whole written pattern on WhatsApp, print it or save it as PDF, and count its rows with the row counter
+
 ### 🏷️ Price calculator
 - Yarn (price per ball × balls used, several yarns)
 - Other materials, packaging and your making time at your hourly rate
@@ -68,7 +77,7 @@ Once installed, Crochet Studio opens like any other app and works without intern
 
 ## Your privacy
 
-Everything you enter (orders, customers, prices, counters) is saved **only on your own phone**. There is no sign-up, no ads and no tracking, and nothing is sent to a server. Use **Settings → Backup** now and then so you never lose your data. See the [privacy policy](privacy.html).
+Everything you enter (orders, customers, prices, patterns, photos, counters) is saved **only on your own phone**. There is no sign-up, no ads and no tracking, and nothing is sent to a server. Use **Settings → Backup** now and then so you never lose your data. See the [privacy policy](privacy.html).
 
 ## Files
 
