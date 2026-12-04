@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crochet Studio</title>
+<meta name="theme-color" content="#fbf6ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1917" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Crochet Studio by The Crocheted Knot: orders, pricing, ready replies, row counter and charts for every crocheter.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6ef,#1d1917);--card:light-dark(#fffdf9,#27221f);--ink:light-dark(#2d2420,#f3ece6);--mute:light-dark(#7d6f66,#b3a69c);
+--line:light-dark(#eadfd3,#3a332e);--soft:light-dark(#f4ebe0,#322b27);
+--rose:light-dark(#c8553d,#f08a6f);--roseb:light-dark(#fbe3da,#4a2a22);--sage:light-dark(#4f7a57,#8cc293);--sageb:light-dark(#e3efe3,#24372a);
+--gold:light-dark(#b7791f,#f0b65a);--goldb:light-dark(#fbefd6,#3d3020);--blue:light-dark(#3f6aa8,#8fb2ea);--blueb:light-dark(#e1eaf7,#25314a);
+--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.serif{font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.01em}
+h1{font-size:28px;margin:6px 0 4px}h2{font-size:21px;margin:0 0 8px}h3{font-size:17px;margin:0 0 4px}
+p{margin:6px 0}
+header{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+header .logo{width:38px;height:38px;flex:none}
+header .t{flex:1;line-height:1.15}header .t b{font-family:"Fraunces",Georgia,serif;font-size:20px;display:block}header .t span{font-size:12px;color:var(--mute)}
+.ib{border:1px solid var(--line);background:var(--card);color:var(--ink);width:42px;height:42px;border-radius:12px;display:grid;place-items:center;cursor:pointer;flex:none}
+main{max-width:720px;margin:0 auto;padding:14px 16px calc(100px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
+nav.tabs a.on{color:var(--rose)}
+nav.tabs svg{width:24px;height:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.mute{color:var(--mute)}.small{font-size:14px}.tiny{font-size:12px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1 system-ui,sans-serif;padding:11px 15px;border-radius:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.pri{background:var(--rose);border-color:var(--rose);color:#fff}
+.btn.sage{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.sm{padding:8px 11px;font-size:13px;border-radius:10px}
+.btn.wide{width:100%}
+.btn:active{transform:scale(.98)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:999px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label.f{display:block;font-size:13px;color:var(--mute);font-weight:600;margin:10px 0 0}
+input,select,textarea{width:100%;font:16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:5px}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--rose);outline-offset:1px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.stat b{display:block;font-family:"Fraunces",Georgia,serif;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.tile .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.tile b{font-size:15px}.tile span{font-size:13px;color:var(--mute)}
+.ic svg{width:22px;height:22px}
+.tag{display:inline-block;font:700 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:4px 8px;border-radius:999px}
+.st-new{background:var(--blueb);color:var(--blue)}.st-making{background:var(--goldb);color:var(--gold)}.st-ready{background:var(--sageb);color:var(--sage)}.st-delivered{background:var(--soft);color:var(--mute)}.st-cancelled{background:var(--roseb);color:var(--rose)}
+.late{color:var(--rose);font-weight:700}
+.order{padding:14px 16px}
+.order .top{display:flex;gap:10px;align-items:flex-start}
+.money{font-family:"Fraunces",Georgia,serif;font-weight:700}
+.big{font-family:"Fraunces",Georgia,serif;font-size:44px;font-weight:700;line-height:1}
+.res{background:var(--rose);color:#fff;border-radius:var(--r);padding:18px;margin:12px 0}
+.res .mute{color:#fff;opacity:.85}
+.res .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.res .three div{background:#ffffff26;border-radius:12px;padding:10px;text-align:center}
+.res .three b{display:block;font-family:"Fraunces",Georgia,serif;font-size:18px}
+.res .three span{font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.reply{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;font-size:15px}
+.counter{text-align:center}
+.counter .n{font-family:"Fraunces",Georgia,serif;font-size:96px;font-weight:700;line-height:1;margin:8px 0}
+.plus{width:100%;height:120px;border-radius:24px;border:0;background:var(--rose);color:#fff;font:800 44px system-ui;cursor:pointer;touch-action:manipulation}
+.plus:active{transform:scale(.98)}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--sage)}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.box{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;margin-top:1px}
+.check.done .box{background:var(--sage);border-color:var(--sage);color:#fff}
+.check.done .txt{color:var(--mute);text-decoration:line-through}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+.sheet-bg{position:fixed;inset:0;background:#0007;z-index:40;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-radius:24px 24px 0 0;max-height:92vh;overflow:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;max-width:720px;margin:0 auto}
+.sheet.open{transform:none}.sheet-bg.open{display:block}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+.hint{background:var(--goldb);color:var(--ink);border-radius:14px;padding:12px 14px;font-size:14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:700}
+.wk{font:700 12px system-ui;color:var(--rose);text-transform:uppercase;letter-spacing:.05em}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--ink);padding:8px 12px;font:600 13px system-ui;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.yrow{display:grid;grid-template-columns:1.3fr 1fr .8fr auto;gap:8px;align-items:end}
+.x{border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;padding:6px}
+@media (max-width:380px){.g3{grid-template-columns:1fr 1fr}.big{font-size:38px}}
+</style>
+</head><body>
+<header>
+ <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#c8553d"/><path d="M8 19c8-3 24-3 32 0M5.5 27c10-3.5 27-3.5 37 0M10 35c8-3 20-3 28 0M18 4.5c-4 9-4 30 0 39M30 4.5c4 9 4 30 0 39" fill="none" stroke="#fbe3da" stroke-width="2.2" stroke-linecap="round"/><path d="M36 38c4 2 7 1 9-2" fill="none" stroke="#c8553d" stroke-width="2.6" stroke-linecap="round"/></svg>
+ <div class="t"><b>Crochet Studio</b><span>by The Crocheted Knot</span></div>
+ <button class="ib" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+<div class="sheet-bg" id="sbg"></div><div class="sheet" id="sheet"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ---------- state ---------- */
+const KEY='crochetstudio';
+const DEF=()=>({v:1,settings:{shop:'',name:'',cur:'Rs',rate:200,wa:'',lang:'ru',advance:50,days:7},orders:[],products:[],counters:[{id:'c1',name:'My project',n:0,rep:0,goal:0}],plan:{start:null,done:{}},first:{},calc:null,rf:{}});
+let S;
+try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'null')||{})}catch(e){S=DEF()}
+S.settings=Object.assign(DEF().settings,S.settings||{});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
+const money=v=>`${S.settings.cur} ${Math.round(num(v)).toLocaleString('en-US')}`;
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const daysTo=k=>k?Math.round((new Date(k+'T00:00:00')-today())/864e5):null;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+function waLink(phone,text){const p=String(phone||'').replace(/[^\d]/g,'').replace(/^0(?=3)/,'92');return`https://wa.me/${p}?text=${encodeURIComponent(text)}`}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied')}catch(_){toast('Could not copy')}a.remove()}}
+function openSheet(html,bind){$('#sheet').innerHTML=html;$('#sheet').classList.add('open');$('#sbg').classList.add('open');$('#sheet').scrollTop=0;bind&&bind($('#sheet'))}
+function closeSheet(){$('#sheet').classList.remove('open');$('#sbg').classList.remove('open')}
+$('#sbg').onclick=closeSheet;
+function confirmBox(msg,yes,label='Delete'){openSheet(`<h2>Are you sure?</h2><p>${esc(msg)}</p><div class="row" style="margin-top:14px"><button class="btn grow" id="cn">Cancel</button><button class="btn pri grow" id="cy">${esc(label)}</button></div>`,s=>{s.querySelector('#cn').onclick=closeSheet;s.querySelector('#cy').onclick=()=>{closeSheet();yes()}})}
+
+/* ---------- icons ---------- */
+const I={
+home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+orders:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+price:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.5"/>',
+replies:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4.5"/>',
+tools:'<circle cx="12" cy="12" r="8.5"/><path d="M5 9.5c4.5-1.6 9.5-1.6 14 0M4 14c5-1.7 11-1.7 16 0M9.5 3.8c-2 5-2 11.4 0 16.4M14.5 3.8c2 5 2 11.4 0 16.4"/>',
+counter:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+plan:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16M8.5 14.5l2 2 4-4"/>',
+hook:'<path d="M7 21 17 5.5a2.2 2.2 0 1 0-3.6-2.4L13 4"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+ruler:'<path d="m3 17 14-14 4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+wa:'<path d="M20.5 12a8.5 8.5 0 0 1-12.7 7.4L3.5 20.5l1.2-4.2A8.5 8.5 0 1 1 20.5 12z"/><path d="M9 8.8c.3 2.6 2.6 5 5.2 5.4l1-1.1-1.9-.9-.7.8a4.5 4.5 0 0 1-2-2l.8-.7-.9-1.9z"/>',
+plus:'<path d="M12 5v14M5 12h14"/>'};
+const ic=(k,sz=22)=>`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+
+/* ---------- data: charts & content ---------- */
+const STATUS=[['new','New'],['making','Making'],['ready','Ready'],['delivered','Delivered'],['cancelled','Cancelled']];
+const HOOKS=[['2.0','B-1 (approx.)','14'],['2.25','B-1','13'],['2.75','C-2','12'],['3.0','—','11'],['3.25','D-3','10'],['3.5','E-4','9'],['3.75','F-5','—'],['4.0','G-6','8'],['4.5','7','7'],['5.0','H-8','6'],['5.5','I-9','5'],['6.0','J-10','4'],['6.5','K-10½','3'],['7.0','—','2'],['8.0','L-11','0'],['9.0','M/N-13','00'],['10.0','N/P-15','000'],['12.0','P/Q','—'],['15.0','Q','—']];
+const YARN=[['0','Lace','Thread, 10-count crochet thread','1.5–2.25 mm','Doilies, lace'],['1','Super Fine','Sock, fingering, baby','2.25–3.5 mm','Socks, light baby items'],['2','Fine','Sport, baby','3.5–4.5 mm','Light sweaters, baby'],['3','Light','DK, light worsted','4.5–5.5 mm','Garments, amigurumi'],['4','Medium','Worsted, aran','5.5–6.5 mm','Blankets, bags, hats'],['5','Bulky','Chunky, craft, rug','6.5–9 mm','Rugs, warm hats'],['6','Super Bulky','Super chunky, roving','9–15 mm','Quick blankets'],['7','Jumbo','Jumbo, roving','15 mm +','Arm-knit style, big decor']];
+const STITCH=[['ch','chain','chain'],['sl st','slip stitch','slip stitch (ss)'],['sc','single crochet','double crochet (dc)'],['hdc','half double crochet','half treble (htr)'],['dc','double crochet','treble (tr)'],['tr','treble crochet','double treble (dtr)'],['dtr','double treble','triple treble (trtr)'],['sc2tog','single crochet 2 together (decrease)','dc2tog'],['inc','increase: 2 stitches in one','inc'],['dec / inv dec','decrease / invisible decrease','dec'],['MR','magic ring','magic loop'],['yo','yarn over','yarn round hook (yrh)'],['FLO / BLO','front loop only / back loop only','same'],['sk','skip','miss'],['sp','space','space'],['st(s)','stitch(es)','stitch(es)'],['rnd / R','round / row','round / row'],['rep','repeat','repeat'],['FPdc / BPdc','front / back post double crochet','front / back post treble'],['tog','together','together']];
+const REPLIES=[
+ {k:'price',t:'"Price?" DM (no details yet)',en:'Hi {customer}! 😊 Thank you for your interest. Prices depend on the size, yarn and colours. Could you tell me which item you liked and the size you want? Then I can share the exact price.',ru:'Assalam o Alaikum {customer}! 😊 Shukriya. Price size, yarn aur colours par depend karti hai. Aap ko kaunsi cheez pasand aayi aur kis size mein chahiye? Phir main exact price bata deti hoon.'},
+ {k:'quote',t:'Share a price',en:'The {item} is {price}. It takes about {days} days to make because each piece is handmade to order. Delivery charges are added according to your city. Would you like to book it?',ru:'{item} ki price {price} hai. Har piece order par haath se banta hai, is liye taqreeban {days} din lagte hain. Delivery charges city ke hisaab se alag honge. Kya main aap ka order book kar doon?'},
+ {k:'custom',t:'Custom order: details needed',en:'I would love to make this for you! Please send:\n1. A picture or idea of what you want\n2. Size\n3. Colours\n4. When you need it\nThen I will send the price and timeline.',ru:'Zaroor bana doongi! Bas yeh bata dein:\n1. Jo chahiye uski tasveer ya idea\n2. Size\n3. Colours\n4. Kab tak chahiye\nPhir main price aur time bata deti hoon.'},
+ {k:'advance',t:'Ask for advance payment',en:'To confirm your order, please send an advance of {advance} ({pct}%). I start making it as soon as the advance arrives. The rest is paid before dispatch. My account details: {account}',ru:'Order confirm karne ke liye {advance} ({pct}%) advance bhej dein. Advance aate hi main kaam shuru kar deti hoon. Baaqi payment dispatch se pehle hogi. Account details: {account}'},
+ {k:'paid',t:'Payment received',en:'Payment received, thank you {customer}! 💛 Your {item} is now in my making queue. I will share a progress picture soon.',ru:'Payment mil gayi, shukriya {customer}! 💛 Aap ka {item} ab banna shuru ho gaya hai. Jald progress ki tasveer bhejti hoon.'},
+ {k:'progress',t:'Progress update',en:'Hi {customer}, here is a quick update: your {item} is coming along nicely! It should be ready in about {days} days.',ru:'{customer}, ek choti si update: aap ka {item} achha ban raha hai! Taqreeban {days} din mein tayyar ho jayega.'},
+ {k:'ready',t:'Ready to dispatch',en:'Good news! Your {item} is ready 🎉 Please send the remaining {balance} and your full address with phone number, and I will dispatch it.',ru:'Khushkhabri! Aap ka {item} tayyar hai 🎉 Baaqi {balance} bhej dein aur apna poora address phone number ke saath, phir main dispatch kar deti hoon.'},
+ {k:'shipped',t:'Dispatched + tracking',en:'Your {item} has been dispatched! 📦 Tracking number: {tracking}. It usually arrives in 2–4 working days.',ru:'Aap ka {item} dispatch ho gaya hai! 📦 Tracking number: {tracking}. Aam taur par 2–4 working days mein pahunch jata hai.'},
+ {k:'discount',t:'Discount request (polite, firm)',en:'I understand! Each piece is made by hand, stitch by stitch, with good quality yarn, so the price reflects the hours that go into it. I can\'t lower it, but I can suggest a smaller size or simpler design that fits your budget. Would that help?',ru:'Main samajh sakti hoon! Har piece haath se, ek ek stitch kar ke, achhe yarn se banta hai, is liye price us mehnat ke hisaab se hai. Price kam nahi ho sakti, lekin main chhota size ya simple design suggest kar sakti hoon jo aap ke budget mein aa jaye. Kya yeh theek rahega?'},
+ {k:'bulk',t:'Bulk / wholesale order',en:'Thank you for thinking of me for a bulk order! For {qty}+ pieces I can offer a special price. Please share the quantity, design, colours and deadline, and I will send a quote.',ru:'Bulk order ke liye shukriya! {qty} ya zyada pieces par special price de sakti hoon. Quantity, design, colours aur deadline bata dein, main quote bhej deti hoon.'},
+ {k:'cancel',t:'Cancellation after work started',en:'I\'m sorry to hear that. Since I had already bought the yarn and started your {item}, the advance can\'t be refunded. If you like, I can finish it later or change it into something else of the same value.',ru:'Afsos hua sun kar. Kyunke yarn khareed liya tha aur {item} ka kaam shuru ho chuka tha, is liye advance wapas nahi ho sakta. Agar aap chahein to main ise baad mein mukammal kar doon, ya usi qeemat ki koi aur cheez bana doon.'},
+ {k:'remind',t:'Payment reminder',en:'Hi {customer}, just a gentle reminder that {balance} is still pending for your {item}. Please send it when you can so I can dispatch it. Thank you! 😊',ru:'{customer}, ek yaad dahani: aap ke {item} ke {balance} abhi baaqi hain. Jab mumkin ho bhej dein taake main dispatch kar sakoon. Shukriya! 😊'},
+ {k:'late',t:'Delay apology',en:'I\'m really sorry, {customer}. Your {item} needs {days} more days because I want it to be perfect. Thank you so much for your patience 💛',ru:'Maazrat, {customer}. Aap ke {item} ko {days} din aur lagenge kyunke main chahti hoon yeh bilkul perfect bane. Sabr ka bohat shukriya 💛'},
+ {k:'review',t:'Ask for a review / photo',en:'I hope you love your {item}! 💛 If you have a moment, please send a picture or a short review. It really helps my small business grow.',ru:'Umeed hai aap ko {item} pasand aaya hoga! 💛 Agar waqt ho to ek tasveer ya chhota sa review bhej dein. Is se mere chhote business ko bohat madad milti hai.'},
+ {k:'closed',t:'Orders closed / fully booked',en:'Thank you for asking! My orders are fully booked right now. I am taking new orders from {date}. Shall I note your name in the waiting list?',ru:'Poochhne ka shukriya! Abhi mere orders full hain. Naye orders {date} se le rahi hoon. Kya aap ka naam waiting list mein likh loon?'}];
+const FIRST=['Reply to the enquiry within a few hours with a friendly message (use Replies → "Price?").','Ask for size, colours and the date they need it.','Work out the price in the Price calculator, including your time.','Send the price and how many days it takes.','Ask for the advance (Replies → "Ask for advance").','Add the order in Orders with the due date and advance.','Buy the yarn and start. Send one progress picture.','Take good photos of the finished piece in daylight (you will use them to sell more).','Ask for the remaining payment and the full address.','Pack it neatly: a thank-you card and your Instagram handle inside.','Dispatch and send the tracking number.','After delivery, ask for a review or a photo, and save it for your page.'];
+const PLAN=[
+ ['Set up your shop',['Choose a shop name and write it in Settings','Price 5 of your products with the Price calculator','Take daylight photos of those 5 products on a plain background','Set up WhatsApp Business with your catalogue and away message']],
+ ['Get seen',['Post your 5 products on Instagram or Facebook with prices','Write a short bio: what you make, city, how to order','Tell 20 friends and family about your shop','Save your best replies in this app and practise using them']],
+ ['Your first orders',['Follow the First-order checklist for every order','Ask every happy customer for a photo or review','Post one "work in progress" video or reel','Track every order in Orders, even small ones']],
+ ['Know your numbers',['Check which products sell most','Raise prices on anything that earns less than your hourly rate','Make a list of yarn you use most and find a cheaper wholesale shop','Set a monthly sales target']],
+ ['Build trust',['Make a highlight called "Reviews" with customer photos','Show your packaging in a post','Write a simple order policy: advance, timeline, no refunds after starting','Answer every comment and DM within a day']],
+ ['Best-sellers',['Choose your 3 best-selling items and make 2 colour options of each','Make a ready-stock batch of your fastest item','Post a carousel: "Which colour should I make next?"','Try one collaboration with another small business']],
+ ['Gifting season',['Plan gift bundles for the next occasion (Eid, birthdays, weddings)','Price each bundle with the calculator','Post a "pre-order now" announcement with a deadline','Prepare thank-you cards in bulk']],
+ ['Grow your reach',['Post 3 reels this week (process, packing, finished piece)','Use 5–10 hashtags for your city and product','Ask 3 happy customers to share your page','Try one small paid boost on your best post']],
+ ['Work smarter',['Make a weekly making schedule so orders are never late','Group similar orders to save time','Keep a yarn stock list and reorder before you run out','Note how long each product really takes and update prices']],
+ ['Bigger orders',['Create a bulk / wholesale price list (see Replies → Bulk)','Reach out to 5 gift shops, boutiques or event planners','Prepare a sample piece to show them','Write down minimum quantities and timelines']],
+ ['Digital income',['Write down the pattern of your simplest best-seller','Turn it into a PDF pattern with photos','List it on Etsy or sell it on WhatsApp','Share a free mini pattern to grow followers']],
+ ['Customer love',['Message past customers with something new','Start a small loyalty offer (e.g. free keychain on the 3rd order)','Collect all reviews in one highlight','Ask customers what they would like you to make next']],
+ ['Review 90 days',['Count total orders and income from Home','List what sold best and what didn\'t','Set new prices and goals for the next 90 days','Celebrate! Then restart the plan with bigger targets']]];
+
+/* ---------- tabs & routing ---------- */
+const TABS=[['home','Home','home'],['orders','Orders','orders'],['price','Price','price'],['replies','Replies','replies'],['tools','Tools','tools']];
+function renderTabs(cur){$('#tabs').innerHTML=TABS.map(([k,t,i])=>`<a href="#${k}" class="${k===cur?'on':''}">${ic(i)}<span>${t}</span></a>`).join('')}
+function route(){
+ closeSheet();
+ const h=(location.hash||'#home').slice(1);
+ const views={home:vHome,orders:vOrders,price:vPrice,replies:vReplies,tools:vTools,counter:vCounter,plan:vPlan,first:vFirst,hooks:vHooks,yarn:vYarn,stitches:vStitches,gauge:vGauge,setup:vSettings};
+ const v=views[h]?h:'home';
+ const tabOf={counter:'tools',plan:'tools',first:'tools',hooks:'tools',yarn:'tools',stitches:'tools',gauge:'tools',setup:''};
+ renderTabs(tabOf[v]!==undefined?tabOf[v]:v);
+ views[v]();window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+$('#setBtn').onclick=()=>location.hash='setup';
+
+/* ---------- home ---------- */
+function orderBal(o){return Math.max(0,num(o.price)-num(o.adv))}
+function vHome(){
+ const st=S.settings,act=S.orders.filter(o=>!['delivered','cancelled'].includes(o.status));
+ const due=act.filter(o=>o.due&&daysTo(o.due)<=7).sort((a,b)=>a.due.localeCompare(b.due));
+ const m=new Date();const mk=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0');
+ const earned=S.orders.filter(o=>o.status==='delivered'&&(o.doneAt||'').startsWith(mk)).reduce((a,o)=>a+num(o.price),0);
+ const pending=act.reduce((a,o)=>a+orderBal(o),0);
+ const step=planNext();
+ const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+ $('#app').innerHTML=`<h1>${greet}${st.name?`, ${esc(st.name)}`:''} 🧶</h1><p class="mute">${st.shop?esc(st.shop)+' · ':''}${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p>
+ ${!st.shop?`<div class="hint">👋 New here? Add your name, shop and currency in <a href="#setup">Settings</a> so your replies and prices fill in automatically.</div>`:''}
+ <div class="stats"><div class="stat"><b>${act.length}</b><span>Active orders</span></div><div class="stat"><b>${due.length}</b><span>Due in 7 days</span></div>
+ <div class="stat"><b class="money">${money(earned)}</b><span>Delivered this month</span></div><div class="stat"><b class="money">${money(pending)}</b><span>Still to collect</span></div></div>
+ <div class="card"><div class="row"><h2 class="grow" style="margin:0">Due soon</h2><a class="btn sm" href="#orders">All orders</a></div>
+ ${due.length?due.slice(0,4).map(o=>{const d=daysTo(o.due);return`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="grow"><b>${esc(o.item||'Order')}</b><br><span class="small mute">${esc(o.cust||'')}</span></div><span class="small ${d<0?'late':''}">${d<0?`${-d} day${d===-1?'':'s'} late`:d===0?'Today':d===1?'Tomorrow':`In ${d} days`}</span></div>`}).join(''):'<p class="mute small">Nothing due this week. 🌿</p>'}
+ <button class="btn pri wide" style="margin-top:12px" id="hNew">${ic('plus',18)} New order</button></div>
+ <div class="tiles">
+  <a class="tile" href="#counter"><span class="ic" style="background:var(--roseb);color:var(--rose)">${ic('counter')}</span><b>Row counter</b><span>${esc((S.counters[0]||{}).name||'')} · row ${(S.counters[0]||{}).n||0}</span></a>
+  <a class="tile" href="#price"><span class="ic" style="background:var(--goldb);color:var(--gold)">${ic('price')}</span><b>Price it</b><span>Yarn + time + profit</span></a>
+  <a class="tile" href="#replies"><span class="ic" style="background:var(--sageb);color:var(--sage)">${ic('replies')}</span><b>Ready replies</b><span>${REPLIES.length} messages, EN + Urdu</span></a>
+  <a class="tile" href="#plan"><span class="ic" style="background:var(--blueb);color:var(--blue)">${ic('plan')}</span><b>90-day plan</b><span>${planPct()}% done</span></a>
+ </div>
+ ${step?`<div class="card"><div class="wk">Your next step · Week ${step.w+1}</div><div class="check" data-pt="${step.id}"><span class="box"></span><span class="txt">${esc(step.t)}</span></div></div>`:''}`;
+ $('#hNew').onclick=()=>orderForm();
+ $$('[data-pt]').forEach(e=>e.onclick=()=>{S.plan.done[e.dataset.pt]=1;if(!S.plan.start)S.plan.start=dkey(today());save();toast('Nice work! ✔');vHome()});
+}
+
+/* ---------- orders ---------- */
+let OF='active';
+function vOrders(){
+ const f={active:o=>!['delivered','cancelled'].includes(o.status),all:()=>true};
+ STATUS.forEach(([k])=>f[k]=o=>o.status===k);
+ const list=S.orders.filter(f[OF]).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+ $('#app').innerHTML=`<div class="row"><h1 class="grow">Orders</h1><button class="btn pri" id="oNew">${ic('plus',18)} New</button></div>
+ <div class="chips">${[['active','Active'],...STATUS,['all','All']].map(([k,t])=>`<button class="chip ${OF===k?'on':''}" data-of="${k}">${t} <span class="mute">${S.orders.filter(f[k]).length}</span></button>`).join('')}</div>
+ ${list.length?list.map(oCard).join(''):`<div class="card empty">${ic('orders',36)}<p>No orders here yet.</p><button class="btn pri" id="oNew2">Add your first order</button></div>`}`;
+ $('#oNew').onclick=()=>orderForm();const n2=$('#oNew2');if(n2)n2.onclick=()=>orderForm();
+ $$('[data-of]').forEach(b=>b.onclick=()=>{OF=b.dataset.of;vOrders()});
+ $$('[data-oe]').forEach(b=>b.onclick=()=>orderForm(S.orders.find(o=>o.id===b.dataset.oe)));
+ $$('[data-on]').forEach(b=>b.onclick=()=>{const o=S.orders.find(x=>x.id===b.dataset.on);const i=STATUS.findIndex(s=>s[0]===o.status);o.status=STATUS[Math.min(i+1,3)][0];if(o.status==='delivered')o.doneAt=dkey(today());save();toast(`Marked ${STATUS.find(s=>s[0]===o.status)[1]}`);vOrders()});
+ $$('[data-ow]').forEach(b=>b.onclick=()=>orderMsg(S.orders.find(o=>o.id===b.dataset.ow)));
+}
+function oCard(o){
+ const d=daysTo(o.due),bal=orderBal(o),st=STATUS.find(s=>s[0]===o.status)||STATUS[0],i=STATUS.findIndex(s=>s[0]===o.status);
+ const next=i<3?STATUS[i+1][1]:null;
+ return`<div class="card order"><div class="top"><div class="grow"><b style="font-size:17px">${esc(o.item||'Order')}</b><br><span class="small mute">${esc(o.cust||'No name')}${o.qty>1?` · ${o.qty} pcs`:''}</span></div><span class="tag st-${st[0]}">${st[1]}</span></div>
+ <div class="row small" style="margin-top:8px;gap:14px"><span class="money">${money(o.price)}</span>${bal>0&&o.status!=='cancelled'?`<span class="late">${money(bal)} due</span>`:o.status!=='cancelled'?'<span style="color:var(--sage);font-weight:700">Paid ✔</span>':''}
+ ${o.due&&!['delivered','cancelled'].includes(o.status)?`<span class="${d<0?'late':'mute'}">${d<0?`${-d}d late`:d===0?'Due today':`Due ${new Date(o.due+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`}</span>`:''}</div>
+ ${o.notes?`<p class="small mute" style="margin-top:6px">${esc(o.notes)}</p>`:''}
+ <div class="row" style="margin-top:10px">${next&&o.status!=='cancelled'?`<button class="btn sm sage" data-on="${o.id}">${ic('check',16)} Mark ${next}</button>`:''}<button class="btn sm" data-ow="${o.id}">${ic('wa',16)} Message</button><button class="btn sm" data-oe="${o.id}">Edit</button></div></div>`}
+function orderForm(o){
+ const n=!o;o=o||{id:uid(),cust:'',phone:'',item:'',qty:1,price:'',adv:'',due:dkey(new Date(Date.now()+S.settings.days*864e5)),status:'new',notes:'',created:dkey(today())};
+ const prods=S.products.slice().reverse();
+ openSheet(`<h2>${n?'New order':'Edit order'}</h2>
+ <label class="f">Customer name<input id="f_cust" value="${esc(o.cust)}" placeholder="e.g. Ayesha"></label>
+ <label class="f">WhatsApp number<input id="f_phone" inputmode="tel" value="${esc(o.phone)}" placeholder="03xx xxxxxxx"></label>
+ <label class="f">Item<input id="f_item" list="plist" value="${esc(o.item)}" placeholder="e.g. Bunny amigurumi"><datalist id="plist">${prods.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist></label>
+ <div class="g3"><label class="f">Qty<input id="f_qty" inputmode="numeric" value="${esc(o.qty||1)}"></label><label class="f">Total price<input id="f_price" inputmode="decimal" value="${esc(o.price)}"></label><label class="f">Advance paid<input id="f_adv" inputmode="decimal" value="${esc(o.adv)}"></label></div>
+ <div class="g2"><label class="f">Due date<input id="f_due" type="date" value="${esc(o.due)}"></label><label class="f">Status<select id="f_st">${STATUS.map(([k,t])=>`<option value="${k}" ${o.status===k?'selected':''}>${t}</option>`).join('')}</select></label></div>
+ <label class="f">Notes (size, colours, address)<textarea id="f_notes">${esc(o.notes)}</textarea></label>
+ <div class="row" style="margin-top:14px">${n?'':'<button class="btn" id="f_del" style="color:var(--rose)">Delete</button>'}<button class="btn grow" id="f_cancel">Cancel</button><button class="btn pri grow" id="f_save">Save</button></div>`,s=>{
+  s.querySelector('#f_item').onchange=e=>{const p=S.products.find(p=>p.name===e.target.value);if(p&&!s.querySelector('#f_price').value)s.querySelector('#f_price').value=Math.round(p.price*num(s.querySelector('#f_qty').value||1))};
+  s.querySelector('#f_cancel').onclick=closeSheet;
+  const d=s.querySelector('#f_del');if(d)d.onclick=()=>confirmBox('Delete this order?',()=>{S.orders=S.orders.filter(x=>x.id!==o.id);save();route()});
+  s.querySelector('#f_save').onclick=()=>{
+   const g=k=>s.querySelector('#f_'+k).value.trim();
+   Object.assign(o,{cust:g('cust').slice(0,60),phone:g('phone').slice(0,20),item:g('item').slice(0,80),qty:Math.max(1,parseInt(g('qty'))||1),price:num(g('price')),adv:num(g('adv')),due:g('due'),status:g('st'),notes:g('notes').slice(0,500)});
+   if(o.status==='delivered'&&!o.doneAt)o.doneAt=dkey(today());
+   if(n)S.orders.push(o);save();closeSheet();toast(n?'Order added':'Saved');route()};
+ })}
+function fill(t,o,L){L=L||S.settings.lang;const st=S.settings,bal=o?orderBal(o):0;const pct=st.advance||50;
+ const r=Object.assign({customer:'',item:L==='ru'?'order':'item',price:'',days:st.days,advance:'',pct,balance:'',account:L==='ru'?'(Settings mein account details likhein)':'(add your account in Settings)',tracking:'____',qty:'10',date:'____',shop:st.shop},S.rf||{});
+ if(!o&&S.rf&&num(S.rf.price)){const p=num(S.rf.price);r.advance=money(p*pct/100);r.balance=money(p-p*pct/100);if(!/[^\d.,\s]/.test(S.rf.price))r.price=money(p)}
+ if(o){r.customer=o.cust||r.customer;r.item=o.item||r.item;r.price=o.price?money(o.price):r.price;r.balance=money(bal);r.advance=money(num(o.price)*pct/100);const d=daysTo(o.due);if(d!=null&&d>0)r.days=d}
+ if(st.account)r.account=st.account;
+ return t.replace(/\{customer\}[,!]?\s?/g,r.customer?m=>m.replace('{customer}',r.customer):'').replace(/\{(\w+)\}/g,(m,k)=>r[k]!=null&&r[k]!==''?r[k]:m).replace(/^(\S)/,c=>c.toUpperCase())}
+function orderMsg(o){
+ const pick={new:['advance','quote'],making:['progress','late','paid'],ready:['ready','remind'],delivered:['review','shipped'],cancelled:['cancel']}[o.status]||['progress'];
+ const L=S.settings.lang;
+ openSheet(`<h2>Message ${esc(o.cust||'customer')}</h2><p class="small mute">Pick a message. It opens in WhatsApp${o.phone?'':' (add a phone number to send directly)'}.</p>
+ ${[...pick,...REPLIES.map(r=>r.k).filter(k=>!pick.includes(k)&&['ready','remind','progress','review','shipped','paid'].includes(k))].slice(0,5).map(k=>{const r=REPLIES.find(x=>x.k===k);const t=fill(r[L],o,L);return`<div style="margin:12px 0"><b class="small">${esc(r.t)}</b><div class="reply">${esc(t)}</div><div class="row"><a class="btn sm sage" target="_blank" rel="noopener" href="${o.phone?waLink(o.phone,t):'https://wa.me/?text='+encodeURIComponent(t)}">${ic('wa',16)} WhatsApp</a><button class="btn sm" data-cp="${esc(t)}">Copy</button></div></div>`}).join('')}
+ <button class="btn wide" id="mClose">Close</button>`,s=>{s.querySelector('#mClose').onclick=closeSheet;s.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(b.dataset.cp))})}
+
+/* ---------- price calculator ---------- */
+function calcDef(){return{name:'',yarn:[{n:'Yarn',p:'',q:''}],extra:'',pack:'',h:'',m:'',rate:S.settings.rate,profit:30,fee:0,deliv:'',round:50}}
+function calcRes(c){
+ const yarn=c.yarn.reduce((a,y)=>a+num(y.p)*num(y.q),0),mat=yarn+num(c.extra)+num(c.pack);
+ const hours=num(c.h)+num(c.m)/60,labour=hours*num(c.rate),base=mat+labour;
+ const withP=base*(1+num(c.profit)/100);const fee=num(c.fee)/100;const pre=fee<1?withP/(1-fee):withP;
+ const r=Math.max(1,num(c.round)||1),R=v=>Math.ceil(v/r)*r;
+ return{yarn,mat,hours,labour,base,price:R(pre),min:R(fee<1?base/(1-fee):base),prem:R(pre*1.25),profitAmt:pre-base-(pre*fee),feeAmt:pre*fee,deliv:num(c.deliv)}}
+function vPrice(){
+ const c=S.calc||(S.calc=calcDef());
+ $('#app').innerHTML=`<h1>Price calculator</h1><p class="mute">Count yarn, extras and your time, then add profit. Never sell below the minimum.</p>
+ <div class="card"><label class="f">Product name<input id="c_name" value="${esc(c.name)}" placeholder="e.g. Tulip bouquet (3 flowers)"></label>
+ <h3 style="margin-top:16px">Yarn</h3><div id="ylist">${c.yarn.map((y,i)=>`<div class="yrow" style="margin-top:8px"><label class="f" style="margin:0">Type / colour<input data-y="${i}" data-k="n" value="${esc(y.n)}"></label><label class="f" style="margin:0">Price per ball<input data-y="${i}" data-k="p" inputmode="decimal" value="${esc(y.p)}"></label><label class="f" style="margin:0">Balls used<input data-y="${i}" data-k="q" inputmode="decimal" value="${esc(y.q)}" placeholder="0.5"></label><button class="x" data-yx="${i}" aria-label="Remove">×</button></div>`).join('')}</div>
+ <button class="btn sm" id="yAdd" style="margin-top:10px">${ic('plus',16)} Add yarn</button>
+ <div class="g2"><label class="f">Other materials (stuffing, eyes, rings…)<input data-c="extra" inputmode="decimal" value="${esc(c.extra)}"></label><label class="f">Packaging (box, tag, card)<input data-c="pack" inputmode="decimal" value="${esc(c.pack)}"></label></div>
+ <h3 style="margin-top:16px">Your time</h3><div class="g3"><label class="f">Hours<input data-c="h" inputmode="decimal" value="${esc(c.h)}"></label><label class="f">Minutes<input data-c="m" inputmode="numeric" value="${esc(c.m)}"></label><label class="f">Rate per hour<input data-c="rate" inputmode="decimal" value="${esc(c.rate)}"></label></div>
+ <h3 style="margin-top:16px">Profit & fees</h3><div class="g3"><label class="f">Profit %<input data-c="profit" inputmode="decimal" value="${esc(c.profit)}"></label><label class="f">Platform fee %<input data-c="fee" inputmode="decimal" value="${esc(c.fee)}" placeholder="Etsy, Daraz"></label><label class="f">Round to<select data-c="round">${[1,10,50,100,500].map(v=>`<option ${num(c.round)===v?'selected':''}>${v}</option>`).join('')}</select></label></div>
+ <label class="f">Delivery charge (shown separately)<input data-c="deliv" inputmode="decimal" value="${esc(c.deliv)}"></label></div>
+ <div id="cres"></div>
+ <div class="row"><button class="btn grow" id="cReset">Clear</button><button class="btn pri grow" id="cSave">Save as product</button></div>
+ ${S.products.length?`<div class="card"><h2>Saved products</h2><table><tr><th>Product</th><th>Price</th><th>Your cost</th><th></th></tr>${S.products.slice().reverse().map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="tiny mute">${(+p.hours).toFixed(1)} h</span></td><td class="money">${money(p.price)}</td><td class="mute">${money(p.cost)}</td><td><button class="x" data-px="${p.id}" aria-label="Delete">×</button></td></tr>`).join('')}</table></div>`:''}`;
+ const upd=()=>{const r=calcRes(c);$('#cres').innerHTML=`<div class="res"><div class="mute small">Sell ${c.name?esc(c.name):'it'} for</div><div class="big">${money(r.price)}</div>${r.deliv?`<div class="small mute">+ ${money(r.deliv)} delivery</div>`:''}
+ <div class="three"><div><b>${money(r.min)}</b><span>Minimum<br>(no profit)</span></div><div><b>${money(r.price)}</b><span>Suggested</span></div><div><b>${money(r.prem)}</b><span>Premium / gift</span></div></div></div>
+ <div class="card small"><table><tr><td>Yarn</td><td class="money">${money(r.yarn)}</td></tr><tr><td>Other materials + packaging</td><td class="money">${money(r.mat-r.yarn)}</td></tr><tr><td>Your time (${r.hours.toFixed(1)} h × ${money(c.rate)})</td><td class="money">${money(r.labour)}</td></tr><tr><td><b>Total cost</b></td><td class="money"><b>${money(r.base)}</b></td></tr><tr><td>Profit (${num(c.profit)}%)</td><td class="money">${money(r.profitAmt)}</td></tr>${r.feeAmt>0?`<tr><td>Platform fee</td><td class="money">${money(r.feeAmt)}</td></tr>`:''}</table>
+ ${r.hours===0?'<p class="late small">Add your making time. Your hours are worth money too!</p>':''}</div>`};
+ const keep=()=>{save();upd()};
+ $$('[data-c]').forEach(e=>e.oninput=e.onchange=()=>{c[e.dataset.c]=e.value;keep()});
+ $$('[data-y]').forEach(e=>e.oninput=()=>{c.yarn[+e.dataset.y][e.dataset.k]=e.value;keep()});
+ $$('[data-yx]').forEach(b=>b.onclick=()=>{c.yarn.splice(+b.dataset.yx,1);if(!c.yarn.length)c.yarn.push({n:'Yarn',p:'',q:''});save();vPrice()});
+ $('#c_name').oninput=e=>{c.name=e.target.value;keep()};
+ $('#yAdd').onclick=()=>{c.yarn.push({n:'Yarn '+(c.yarn.length+1),p:'',q:''});save();vPrice()};
+ $('#cReset').onclick=()=>{S.calc=calcDef();save();vPrice()};
+ $('#cSave').onclick=()=>{const r=calcRes(c);if(!c.name.trim()){toast('Add a product name first');$('#c_name').focus();return}
+  S.products=S.products.filter(p=>p.name.toLowerCase()!==c.name.trim().toLowerCase());S.products.push({id:uid(),name:c.name.trim().slice(0,80),price:r.price,cost:Math.round(r.base),hours:r.hours});save();toast('Saved. It now appears when you add an order');vPrice()};
+ $$('[data-px]').forEach(b=>b.onclick=()=>{S.products=S.products.filter(p=>p.id!==b.dataset.px);save();vPrice()});
+ upd();
+}
+
+/* ---------- replies ---------- */
+function vReplies(){
+ const L=S.settings.lang,rf=S.rf||(S.rf={});
+ $('#app').innerHTML=`<div class="row"><h1 class="grow">Ready replies</h1><div class="seg"><button data-l="ru" class="${L==='ru'?'on':''}">Roman Urdu</button><button data-l="en" class="${L==='en'?'on':''}">English</button></div></div>
+ <p class="mute small">Fill these once and every message updates. Tap Copy, or send straight to WhatsApp.</p>
+ <div class="card"><div class="g2"><label class="f">Customer<input data-r="customer" value="${esc(rf.customer||'')}" placeholder="Ayesha"></label><label class="f">Item<input data-r="item" value="${esc(rf.item||'')}" placeholder="bunny keychain"></label><label class="f">Price<input data-r="price" value="${esc(rf.price||'')}" placeholder="${esc(S.settings.cur)} 1,500"></label><label class="f">Days to make<input data-r="days" value="${esc(rf.days||'')}" placeholder="${S.settings.days}"></label></div></div>
+ <div id="rlist"></div>`;
+ const draw=()=>{$('#rlist').innerHTML=REPLIES.map(r=>{const t=fill(r[S.settings.lang]);return`<div class="card"><b>${esc(r.t)}</b><div class="reply">${esc(t)}</div><div class="row"><button class="btn sm" data-cp="${esc(t)}">Copy</button><a class="btn sm sage" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t)}">${ic('wa',16)} WhatsApp</a></div></div>`}).join('');
+  $$('#rlist [data-cp]').forEach(b=>b.onclick=()=>copy(b.dataset.cp))};
+ $$('[data-l]').forEach(b=>b.onclick=()=>{S.settings.lang=b.dataset.l;save();vReplies()});
+ $$('[data-r]').forEach(e=>e.oninput=()=>{const v=e.value.trim();if(v)rf[e.dataset.r]=v;else delete rf[e.dataset.r];save();draw()});
+ draw();
+}
+
+/* ---------- tools ---------- */
+function vTools(){
+ const t=[['counter','Row counter','Count rows and repeats','counter','rose'],['plan','90-day business plan',`${planPct()}% done`,'plan','blue'],['first','First-order checklist','From DM to review','check','sage'],['hooks','Hook sizes','mm · US · UK','hook','gold'],['yarn','Yarn weights','Which hook for which yarn','chart','rose'],['stitches','Stitch terms','US ↔ UK abbreviations','book','sage'],['gauge','Gauge calculator','How many stitches & rows','ruler','blue'],['setup','Settings & backup','Shop, currency, save data','star','gold']];
+ $('#app').innerHTML=`<h1>Tools</h1><p class="mute">Everything a crocheter reaches for, in one place.</p><div class="tiles">${t.map(([h,a,b,i,c])=>`<a class="tile" href="#${h}"><span class="ic" style="background:var(--${c}b);color:var(--${c})">${ic(i)}</span><b>${a}</b><span>${b}</span></a>`).join('')}</div>`}
+let wake=null;
+async function keepAwake(on){try{if(on&&'wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
+let CI=0;
+function vCounter(){
+ if(!S.counters.length)S.counters.push({id:uid(),name:'My project',n:0,rep:0,goal:0});
+ CI=Math.min(CI,S.counters.length-1);const c=S.counters[CI];
+ const rep=num(c.rep),goal=num(c.goal);
+ $('#app').innerHTML=`<div class="row"><h1 class="grow">Row counter</h1><a class="btn sm" href="#tools">Tools</a></div>
+ <div class="chips">${S.counters.map((x,i)=>`<button class="chip ${i===CI?'on':''}" data-ci="${i}">${esc(x.name)}</button>`).join('')}<button class="chip" id="cAdd">+ New</button></div>
+ <div class="card counter"><input id="cName" value="${esc(c.name)}" style="text-align:center;font-weight:700;border:0;background:none;font-size:18px;margin:0">
+ <div class="mute small">Row / round</div><div class="n" id="cN">${c.n}</div>
+ <div class="small" id="cInfo">${rep?`Repeat row <b>${((c.n-1)%rep+rep)%rep+1}</b> of ${rep} · repeat #${Math.max(1,Math.ceil(c.n/rep))}`:''}${goal?`${rep?' · ':''}${Math.max(0,goal-c.n)} rows to go`:''}</div>
+ ${goal?`<div class="bar" style="margin:10px 0"><i style="width:${Math.min(100,c.n/goal*100)}%"></i></div>`:''}
+ <button class="plus" id="cPlus" style="margin-top:14px">+1</button>
+ <div class="row" style="margin-top:10px"><button class="btn grow" id="cMinus">−1</button><button class="btn grow" id="cReset">Reset</button></div></div>
+ <div class="card"><div class="g2"><label class="f">Pattern repeat (rows)<input id="cRep" inputmode="numeric" value="${c.rep||''}" placeholder="e.g. 4"></label><label class="f">Total rows (goal)<input id="cGoal" inputmode="numeric" value="${c.goal||''}" placeholder="e.g. 60"></label></div>
+ <p class="tiny mute">The screen stays on while you count (on supported phones). ${S.counters.length>1?'<a href="#" id="cDel" style="color:var(--rose)">Delete this counter</a>':''}</p></div>`;
+ keepAwake(true);
+ const set=v=>{c.n=Math.max(0,v);save();if(navigator.vibrate)navigator.vibrate(12);vCounter()};
+ $('#cPlus').onclick=()=>set(c.n+1);$('#cMinus').onclick=()=>set(c.n-1);
+ $('#cReset').onclick=()=>confirmBox(`Reset "${c.name}" to 0?`,()=>set(0),'Reset');
+ $('#cName').onchange=e=>{c.name=e.target.value.trim().slice(0,40)||'Project';save();vCounter()};
+ $('#cRep').onchange=e=>{c.rep=parseInt(e.target.value)||0;save();vCounter()};
+ $('#cGoal').onchange=e=>{c.goal=parseInt(e.target.value)||0;save();vCounter()};
+ $$('[data-ci]').forEach(b=>b.onclick=()=>{CI=+b.dataset.ci;vCounter()});
+ $('#cAdd').onclick=()=>{S.counters.push({id:uid(),name:'Project '+(S.counters.length+1),n:0,rep:0,goal:0});CI=S.counters.length-1;save();vCounter()};
+ const d=$('#cDel');if(d)d.onclick=e=>{e.preventDefault();confirmBox(`Delete "${c.name}"?`,()=>{S.counters.splice(CI,1);CI=0;save();vCounter()})};
+}
+window.addEventListener('hashchange',()=>{if(location.hash!=='#counter')keepAwake(false)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash==='#counter'){wake=null;keepAwake(true)}});
+function planAll(){const out=[];PLAN.forEach(([t,items],w)=>items.forEach((x,i)=>out.push({id:`w${w}t${i}`,w,t:x})));return out}
+function planPct(){const a=planAll();return Math.round(a.filter(x=>S.plan.done[x.id]).length/a.length*100)}
+function planNext(){return planAll().find(x=>!S.plan.done[x.id])}
+function vPlan(){
+ const start=S.plan.start?new Date(S.plan.start+'T00:00:00'):null;
+ const curW=start?Math.min(12,Math.max(0,Math.floor((today()-start)/(7*864e5)))):0;
+ $('#app').innerHTML=`<div class="row"><h1 class="grow">90-day plan</h1><a class="btn sm" href="#tools">Tools</a></div>
+ <p class="mute">13 weeks to turn your crochet into a real small business. Tick tasks as you go.</p>
+ <div class="card"><div class="row"><b class="grow">${planPct()}% complete</b><span class="small mute">${start?`Week ${curW+1} of 13`:'Starts when you tick your first task'}</span></div><div class="bar" style="margin-top:8px"><i style="width:${planPct()}%"></i></div></div>
+ ${PLAN.map(([t,items],w)=>{const done=items.filter((_,i)=>S.plan.done[`w${w}t${i}`]).length;return`<details class="card" ${w===curW?'open':''}><summary><span class="wk">Week ${w+1}${w===curW&&start?' · this week':''}</span><br>${esc(t)} <span class="small mute">· ${done}/${items.length}</span></summary>
+ <div style="margin-top:8px">${items.map((x,i)=>{const id=`w${w}t${i}`;return`<div class="check ${S.plan.done[id]?'done':''}" data-pt="${id}"><span class="box">${S.plan.done[id]?ic('check',16):''}</span><span class="txt">${esc(x)}</span></div>`}).join('')}</div></details>`}).join('')}
+ ${planPct()?'<button class="btn wide" id="pReset">Start the plan again</button>':''}`;
+ $$('[data-pt]').forEach(e=>e.onclick=()=>{const id=e.dataset.pt;if(S.plan.done[id])delete S.plan.done[id];else S.plan.done[id]=1;if(!S.plan.start)S.plan.start=dkey(today());save();const y=scrollY;vPlan();scrollTo(0,y)});
+ const r=$('#pReset');if(r)r.onclick=()=>confirmBox('Clear all ticks and start the 90 days again?',()=>{S.plan={start:null,done:{}};save();vPlan()},'Start again');
+}
+function vFirst(){
+ const d=S.first||(S.first={});const n=FIRST.filter((_,i)=>d[i]).length;
+ $('#app').innerHTML=`<div class="row"><h1 class="grow">First-order checklist</h1><a class="btn sm" href="#tools">Tools</a></div>
+ <p class="mute">Follow these steps for every order, from the first DM to the review.</p>
+ <div class="card"><div class="row"><b class="grow">${n} of ${FIRST.length} done</b><button class="btn sm" id="fReset">Clear ticks</button></div><div class="bar" style="margin:8px 0 4px"><i style="width:${n/FIRST.length*100}%"></i></div>
+ ${FIRST.map((x,i)=>`<div class="check ${d[i]?'done':''}" data-fi="${i}"><span class="box">${d[i]?ic('check',16):''}</span><span class="txt"><b>${i+1}.</b> ${esc(x)}</span></div>`).join('')}</div>`;
+ $$('[data-fi]').forEach(e=>e.onclick=()=>{const i=e.dataset.fi;if(d[i])delete d[i];else d[i]=1;save();vFirst()});
+ $('#fReset').onclick=()=>{S.first={};save();vFirst()};
+}
+function vHooks(){$('#app').innerHTML=`<div class="row"><h1 class="grow">Hook sizes</h1><a class="btn sm" href="#tools">Tools</a></div><p class="mute small">Always trust the millimetre size printed on the hook. US letters and old UK numbers vary a little by brand.</p>
+ <div class="card"><table><tr><th>Metric (mm)</th><th>US</th><th>Old UK</th></tr>${HOOKS.map(h=>`<tr><td><b>${h[0]} mm</b></td><td>${h[1]}</td><td>${h[2]}</td></tr>`).join('')}</table></div>`}
+function vYarn(){$('#app').innerHTML=`<div class="row"><h1 class="grow">Yarn weights</h1><a class="btn sm" href="#tools">Tools</a></div><p class="mute small">Check the yarn label for the weight number and the suggested hook. These are the usual ranges.</p>
+ ${YARN.map(y=>`<div class="card"><div class="row"><span class="tag st-making">${y[0]}</span><b class="grow">${y[1]}</b><span class="money">${y[3]}</span></div><p class="small mute" style="margin:6px 0 0">${y[2]} · Good for: ${y[4]}</p></div>`).join('')}`}
+function vStitches(){$('#app').innerHTML=`<div class="row"><h1 class="grow">Stitch terms</h1><a class="btn sm" href="#tools">Tools</a></div><p class="mute small">US and UK patterns use the same names for different stitches. Check which one your pattern uses!</p>
+ <div class="card"><input id="sq" placeholder="Search e.g. hdc, magic ring"><table style="margin-top:8px"><thead><tr><th>Abbr.</th><th>US meaning</th><th>UK name</th></tr></thead><tbody id="sb"></tbody></table></div>`;
+ const draw=q=>{q=(q||'').toLowerCase();$('#sb').innerHTML=STITCH.filter(s=>!q||s.join(' ').toLowerCase().includes(q)).map(s=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td><td>${esc(s[2])}</td></tr>`).join('')};
+ $('#sq').oninput=e=>draw(e.target.value);draw()}
+function vGauge(){
+ const g=S.gauge||(S.gauge={sw:10,ss:'',sr:'',tw:'',th:''});
+ $('#app').innerHTML=`<div class="row"><h1 class="grow">Gauge calculator</h1><a class="btn sm" href="#tools">Tools</a></div><p class="mute small">Crochet a small square, count the stitches and rows, and find out how many you need for any size.</p>
+ <div class="card"><h3>Your swatch</h3><div class="g3"><label class="f">Swatch size (cm)<input data-g="sw" inputmode="decimal" value="${esc(g.sw)}"></label><label class="f">Stitches across<input data-g="ss" inputmode="decimal" value="${esc(g.ss)}"></label><label class="f">Rows down<input data-g="sr" inputmode="decimal" value="${esc(g.sr)}"></label></div>
+ <h3 style="margin-top:14px">What you want to make</h3><div class="g2"><label class="f">Width (cm)<input data-g="tw" inputmode="decimal" value="${esc(g.tw)}"></label><label class="f">Length (cm)<input data-g="th" inputmode="decimal" value="${esc(g.th)}"></label></div></div><div id="gres"></div>`;
+ const upd=()=>{const sw=num(g.sw)||10,st=num(g.ss)/sw,rw=num(g.sr)/sw;const W=Math.round(st*num(g.tw)),H=Math.round(rw*num(g.th));
+  $('#gres').innerHTML=st&&num(g.tw)?`<div class="res"><div class="mute small">You need about</div><div class="big">${W} <span style="font-size:20px">stitches</span></div>${rw&&num(g.th)?`<div class="big" style="font-size:32px;margin-top:6px">${H} <span style="font-size:18px">rows</span></div>`:''}<p class="small mute" style="margin-top:10px">Your gauge: ${(st*10).toFixed(1)} stitches${rw?` and ${(rw*10).toFixed(1)} rows`:''} per 10 cm. Add the starting chains your stitch needs (e.g. +1 for sc, +3 for dc).</p></div>`:''};
+ $$('[data-g]').forEach(e=>e.oninput=()=>{g[e.dataset.g]=e.value;save();upd()});upd()}
+
+/* ---------- settings ---------- */
+function vSettings(){
+ const s=S.settings;
+ $('#app').innerHTML=`<h1>Settings</h1>
+ <div class="card"><label class="f">Your name<input id="s_name" value="${esc(s.name)}" placeholder="Nida"></label><label class="f">Shop name<input id="s_shop" value="${esc(s.shop)}" placeholder="The Crocheted Knot"></label>
+ <div class="g2"><label class="f">Currency<select id="s_cur">${['Rs','PKR','₹','$','£','€','AED','SAR'].map(c=>`<option ${s.cur===c?'selected':''}>${c}</option>`).join('')}</select></label><label class="f">Your rate per hour<input id="s_rate" inputmode="decimal" value="${esc(s.rate)}"></label>
+ <label class="f">Advance %<input id="s_adv" inputmode="numeric" value="${esc(s.advance)}"></label><label class="f">Usual making days<input id="s_days" inputmode="numeric" value="${esc(s.days)}"></label></div>
+ <label class="f">Payment details for replies (bank, JazzCash, Easypaisa)<textarea id="s_acc" placeholder="JazzCash 03xx-xxxxxxx (Name)">${esc(s.account||'')}</textarea></label>
+ <button class="btn pri wide" id="sSave" style="margin-top:14px">Save</button></div>
+ <div class="card"><h2>Backup</h2><p class="small mute">Everything is saved only on this phone. Download a backup file now and then, so you never lose your orders.</p>
+ <div class="row"><button class="btn grow" id="bOut">Download backup</button><button class="btn grow" id="bCopy">Copy backup</button></div>
+ <div class="row" style="margin-top:10px"><label class="btn grow" style="position:relative">Restore from file<input type="file" id="bIn" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;margin:0"></label><button class="btn grow" id="bPaste">Restore from text</button></div></div>
+ <div class="card"><h2>About</h2><p class="small">Crochet Studio by <b>The Crocheted Knot</b> (@The_Crocheted_knot). Orders, pricing, replies and tools for every crocheter. Works offline once opened.</p><p class="small mute">${S.orders.length} orders · ${S.products.length} products · ${S.counters.length} counters</p>
+ <button class="btn sm" id="sWipe" style="color:var(--rose)">Delete all data</button></div>`;
+ $('#sSave').onclick=()=>{const g=k=>$('#s_'+k).value.trim();Object.assign(s,{name:g('name').slice(0,40),shop:g('shop').slice(0,60),cur:g('cur'),rate:num(g('rate')),advance:Math.min(100,Math.max(0,parseInt(g('adv'))||0)),days:Math.max(1,parseInt(g('days'))||7),account:g('acc').slice(0,300)});save();toast('Saved')};
+ if(window.top!==window)$('#bOut').style.display='none';
+ $('#bOut').onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`crochet-studio-backup-${dkey(today())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ const restore=txt=>{try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.orders))throw 0;confirmBox('Replace everything on this phone with this backup?',()=>{S=Object.assign(DEF(),d);S.settings=Object.assign(DEF().settings,d.settings||{});save();toast('Backup restored');vSettings()},'Restore')}catch(_){toast('That is not a Crochet Studio backup')}};
+ $('#bIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f)};
+ $('#bCopy').onclick=()=>copy(JSON.stringify(S));
+ $('#bPaste').onclick=()=>openSheet(`<h2>Restore from text</h2><p class="small mute">Paste the backup text you copied earlier.</p><textarea id="bt" style="min-height:160px"></textarea><div class="row" style="margin-top:12px"><button class="btn grow" id="btc">Cancel</button><button class="btn pri grow" id="btr">Restore</button></div>`,sh=>{sh.querySelector('#btc').onclick=closeSheet;sh.querySelector('#btr').onclick=()=>{const v=sh.querySelector('#bt').value;closeSheet();setTimeout(()=>restore(v),300)}});
+ $('#sWipe').onclick=()=>confirmBox('Delete all orders, products, counters and settings on this phone?',()=>{S=DEF();save();route()});
+}
+
+/* ---------- start ---------- */
+route();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claudeusercontent|claude\.ai/.test(location.host)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body></html>
