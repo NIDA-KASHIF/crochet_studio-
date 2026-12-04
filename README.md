@@ -4,7 +4,7 @@
 
 Crochet Studio is a free, installable app for every crocheter, whether you crochet for fun or run a small crochet business. Orders, pricing, ready replies for customers, a row counter and the charts you reach for every day, all in one place on your phone.
 
-**Open the app:** https://nida-kashif.github.io/crochet_studio-/
+**Get the app:** Crochet Studio is a paid app (Rs 500 in Pakistan · $20 worldwide, one-time). Send a DM with the word **STUDIO** to [@The_Crocheted_knot](https://www.instagram.com/the_crocheted_knot/) to get your link and personal access code.
 
 ---
 
@@ -69,9 +69,9 @@ Crochet Studio is a free, installable app for every crocheter, whether you croch
 
 ## Install on your phone
 
-**Android (Chrome):** open the link above, then tap **⋮ → Add to Home screen → Install**.
+**Android (Chrome):** open the link you received, enter your access code, then tap **⋮ → Add to Home screen → Install**.
 
-**iPhone (Safari):** open the link, tap **Share → Add to Home Screen**.
+**iPhone / iPad (Safari):** open the link, enter your access code, tap **Share → Add to Home Screen**.
 
 Once installed, Crochet Studio opens like any other app and works without internet.
 
@@ -93,4 +93,4 @@ Everything you enter (orders, customers, prices, patterns, photos, counters) is 
 
 © 2026 Nida Kashif · The Crocheted Knot. All rights reserved.
 
-You are welcome to use the app for free. Copying, reselling or republishing the app, its code or its content is not allowed without written permission.
+Each access code is for one buyer only. Copying, sharing codes, reselling or republishing the app, its code or its content is not allowed without written permission.
