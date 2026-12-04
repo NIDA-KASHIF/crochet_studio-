@@ -27,8 +27,8 @@ header .logo{width:38px;height:38px;flex:none}
 header .t{flex:1;line-height:1.15}header .t b{font-family:"Fraunces",Georgia,serif;font-size:20px;display:block}header .t span{font-size:12px;color:var(--mute)}
 .ib{border:1px solid var(--line);background:var(--card);color:var(--ink);width:42px;height:42px;border-radius:12px;display:grid;place-items:center;cursor:pointer;flex:none}
 main{max-width:720px;margin:0 auto;padding:14px 16px calc(100px + env(safe-area-inset-bottom))}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;color:var(--mute);text-decoration:none;font-size:11.5px;font-weight:600;min-width:0}
 nav.tabs a.on{color:var(--rose)}
 nav.tabs svg{width:24px;height:24px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
@@ -99,6 +99,26 @@ details summary{cursor:pointer;font-weight:700}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .yrow{display:grid;grid-template-columns:1.3fr 1fr .8fr auto;gap:8px;align-items:end}
 .x{border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;padding:6px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:var(--ink);text-decoration:none;display:flex;flex-direction:column}
+.pimg{position:relative;aspect-ratio:1;background:var(--soft);display:grid;place-items:center;color:var(--mute);overflow:hidden;border-radius:14px}
+.pcard .pimg{border-radius:0}
+.pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pimg:not(.has) img{display:none}.pimg.has .ph{display:none}
+.pb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.pst-planning{background:var(--blueb);color:var(--blue)}.pst-making{background:var(--goldb);color:var(--gold)}.pst-done{background:var(--sageb);color:var(--sage)}
+.gal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin:12px 0}
+.gal .pimg.big{aspect-ratio:4/5}
+.gal.edit{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pimg.add{border:2px dashed var(--line);background:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.xo{position:absolute;top:4px;right:4px;background:#000a;color:#fff;border-radius:50%;width:28px;height:28px;padding:0;font-size:18px;line-height:28px}
+.prow{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.prow:last-child{border-bottom:0}.prow .rn,.rrow .rn{font:700 13px system-ui;color:var(--rose);min-width:40px}
+.prow .cnt{color:var(--mute);font-weight:600;white-space:nowrap}.prow.start{font-weight:600}
+.rrow{display:grid;grid-template-columns:36px minmax(0,1fr) 64px auto;gap:8px;align-items:start;margin-top:10px}
+.rrow .rn{padding-top:14px}.rrow textarea{min-height:52px;margin:0}.rrow input{margin:0;text-align:center;padding:11px 4px}
+.rbtn{display:flex;flex-direction:column}.rbtn .x{padding:2px 6px;font-size:20px}
+@media print{header,nav.tabs,.btn,#toast{display:none!important}.card{border:0;padding:0}body{background:#fff;color:#000}}
 @media (max-width:380px){.g3{grid-template-columns:1fr 1fr}.big{font-size:38px}}
 </style>
 </head><body>
@@ -115,7 +135,7 @@ details summary{cursor:pointer;font-weight:700}
 'use strict';
 /* ---------- state ---------- */
 const KEY='crochetstudio';
-const DEF=()=>({v:1,settings:{shop:'',name:'',cur:'Rs',rate:200,wa:'',lang:'ru',advance:50,days:7},orders:[],products:[],counters:[{id:'c1',name:'My project',n:0,rep:0,goal:0}],plan:{start:null,done:{}},first:{},calc:null,rf:{}});
+const DEF=()=>({v:1,settings:{shop:'',name:'',cur:'Rs',rate:200,wa:'',lang:'ru',advance:50,days:7},orders:[],products:[],patterns:[],counters:[{id:'c1',name:'My project',n:0,rep:0,goal:0}],plan:{start:null,done:{}},first:{},calc:null,rf:{}});
 let S;
 try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'null')||{})}catch(e){S=DEF()}
 S.settings=Object.assign(DEF().settings,S.settings||{});
@@ -193,12 +213,14 @@ const PLAN=[
  ['Review 90 days',['Count total orders and income from Home','List what sold best and what didn\'t','Set new prices and goals for the next 90 days','Celebrate! Then restart the plan with bigger targets']]];
 
 /* ---------- tabs & routing ---------- */
-const TABS=[['home','Home','home'],['orders','Orders','orders'],['price','Price','price'],['replies','Replies','replies'],['tools','Tools','tools']];
+const TABS=[['home','Home','home'],['orders','Orders','orders'],['patterns','Patterns','book'],['price','Price','price'],['replies','Replies','replies'],['tools','Tools','tools']];
 function renderTabs(cur){$('#tabs').innerHTML=TABS.map(([k,t,i])=>`<a href="#${k}" class="${k===cur?'on':''}">${ic(i)}<span>${t}</span></a>`).join('')}
 function route(){
  closeSheet();
  const h=(location.hash||'#home').slice(1);
- const views={home:vHome,orders:vOrders,price:vPrice,replies:vReplies,tools:vTools,counter:vCounter,plan:vPlan,first:vFirst,hooks:vHooks,yarn:vYarn,stitches:vStitches,gauge:vGauge,setup:vSettings};
+ const views={home:vHome,orders:vOrders,price:vPrice,replies:vReplies,tools:vTools,patterns:vPatterns,counter:vCounter,plan:vPlan,first:vFirst,hooks:vHooks,yarn:vYarn,stitches:vStitches,gauge:vGauge,setup:vSettings};
+ if(/^pat-/.test(h)){renderTabs('patterns');vPat(h.slice(4));window.scrollTo(0,0);return}
+ if(/^pedit-/.test(h)){renderTabs('patterns');vPedit(h.slice(6));window.scrollTo(0,0);return}
  const v=views[h]?h:'home';
  const tabOf={counter:'tools',plan:'tools',first:'tools',hooks:'tools',yarn:'tools',stitches:'tools',gauge:'tools',setup:''};
  renderTabs(tabOf[v]!==undefined?tabOf[v]:v);
@@ -343,9 +365,113 @@ function vReplies(){
  draw();
 }
 
+/* ---------- photos (IndexedDB, with memory fallback) ---------- */
+const IMG={mem:{},db:null,
+ open(){if(this.db)return Promise.resolve(this.db);return new Promise(res=>{try{const r=indexedDB.open('crochetstudio-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>res(null)}catch(e){res(null)}})},
+ async put(k,v){this.mem[k]=v;const db=await this.open();if(!db)return;try{db.transaction('img','readwrite').objectStore('img').put(v,k)}catch(e){}},
+ async get(k){if(this.mem[k])return this.mem[k];const db=await this.open();if(!db)return null;return new Promise(res=>{try{const r=db.transaction('img').objectStore('img').get(k);r.onsuccess=()=>{if(r.result)this.mem[k]=r.result;res(r.result||null)};r.onerror=()=>res(null)}catch(e){res(null)}})},
+ async del(k){delete this.mem[k];const db=await this.open();if(!db)return;try{db.transaction('img','readwrite').objectStore('img').delete(k)}catch(e){}}};
+function shrink(file,max=1280){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+function loadImgs(root=document){root.querySelectorAll('img[data-img]').forEach(async el=>{const v=await IMG.get(el.dataset.img);if(v){el.src=v;el.parentElement.classList.add('has')}})}
+
+/* ---------- patterns ---------- */
+const PST=[['planning','Planning'],['making','In progress'],['done','Finished']];
+const LEVELS=['Beginner','Easy','Intermediate','Advanced'];
+const CATS=['Amigurumi','Bag','Blanket','Clothing','Hat / beanie','Keychain','Flowers / bouquet','Home decor','Baby','Accessory','Other'];
+if(!Array.isArray(S.patterns))S.patterns=[];
+const pFind=id=>S.patterns.find(p=>p.id===id);
+const abbrOf=s=>s[0];
+function patNew(){return{id:uid(),name:'',status:'planning',cat:'Amigurumi',level:'Beginner',terms:'US',yarn:'',hook:'',size:'',gauge:'',start:'chain',chains:'',stitches:[],rows:[{t:'',c:''}],notes:'',photos:[],created:dkey(today()),updated:Date.now()}}
+function patText(p){
+ const T=p.terms==='UK'?2:1,used=STITCH.filter(s=>p.stitches.includes(abbrOf(s)));
+ const lines=[`${p.name||'Untitled pattern'}`,`by ${S.settings.shop||'The Crocheted Knot'}`,''];
+ const m=[p.level&&`Level: ${p.level}`,p.yarn&&`Yarn: ${p.yarn}`,p.hook&&`Hook: ${p.hook}`,p.size&&`Finished size: ${p.size}`,p.gauge&&`Gauge: ${p.gauge}`,`Terms: ${p.terms}`].filter(Boolean);
+ lines.push('MATERIALS',...m,'');
+ if(used.length){lines.push(`ABBREVIATIONS (${p.terms})`,...used.map(s=>`${s[0]} = ${s[T]}`),'')}
+ lines.push('PATTERN');
+ lines.push(p.start==='ring'?'Start: magic ring':`Start: chain ${p.chains||'__'}`);
+ p.rows.filter(r=>r.t.trim()).forEach((r,i)=>lines.push(`R${i+1}: ${r.t.trim()}${r.c?` (${r.c})`:''}`));
+ if(p.notes)lines.push('','NOTES',p.notes);
+ return lines.join('\n')}
+let PF='all';
+function vPatterns(){
+ const list=S.patterns.filter(p=>PF==='all'||p.status===PF).sort((a,b)=>b.updated-a.updated);
+ $('#app').innerHTML=`<div class="row"><h1 class="grow">Patterns</h1><button class="btn pri" id="pNew">${ic('plus',18)} New project</button></div>
+ <p class="mute small">Write down every project: stitches, chains, each row and a photo of the finished piece.</p>
+ <div class="chips">${[['all','All'],...PST].map(([k,t])=>`<button class="chip ${PF===k?'on':''}" data-pf="${k}">${t} <span class="mute">${S.patterns.filter(p=>k==='all'||p.status===k).length}</span></button>`).join('')}</div>
+ ${list.length?`<div class="pgrid">${list.map(p=>`<a class="pcard" href="#pat-${p.id}"><div class="pimg">${p.photos[0]?`<img data-img="${p.photos[0]}" alt="">`:''}<span class="ph">${ic('tools',34)}</span></div><div class="pb"><b>${esc(p.name||'Untitled')}</b><span class="tiny mute">${esc(p.cat)} · ${p.rows.filter(r=>r.t.trim()).length} rows</span><span class="tag pst-${p.status}">${PST.find(s=>s[0]===p.status)[1]}</span></div></a>`).join('')}</div>`
+ :`<div class="card empty">${ic('book',36)}<p>No projects yet. Add your first pattern with its stitches, rows and a photo.</p><button class="btn pri" id="pNew2">Add a project</button></div>`}`;
+ $('#pNew').onclick=()=>{const p=patNew();S.patterns.push(p);save();location.hash='pedit-'+p.id};
+ const n2=$('#pNew2');if(n2)n2.onclick=$('#pNew').onclick;
+ $$('[data-pf]').forEach(b=>b.onclick=()=>{PF=b.dataset.pf;vPatterns()});
+ loadImgs();
+}
+function vPat(id){
+ const p=pFind(id);if(!p){location.hash='patterns';return}
+ const T=p.terms==='UK'?2:1,used=STITCH.filter(s=>p.stitches.includes(abbrOf(s))),rows=p.rows.filter(r=>r.t.trim());
+ const meta=[['Level',p.level],['Yarn',p.yarn],['Hook',p.hook],['Finished size',p.size],['Gauge',p.gauge],['Terms',p.terms+' crochet terms']].filter(x=>x[1]);
+ $('#app').innerHTML=`<div class="row"><a class="btn sm" href="#patterns">‹ Patterns</a><span class="grow"></span><a class="btn sm" href="#pedit-${p.id}">Edit</a></div>
+ ${p.photos.length?`<div class="gal">${p.photos.map(k=>`<div class="pimg big"><img data-img="${k}" alt="Finished ${esc(p.name)}"></div>`).join('')}</div>`:`<a class="card empty" href="#pedit-${p.id}" style="display:block;text-decoration:none">${ic('plus',28)}<p>Add a photo of the finished project</p></a>`}
+ <h1>${esc(p.name||'Untitled pattern')}</h1><p class="mute small">${esc(p.cat)} · <span class="tag pst-${p.status}">${PST.find(s=>s[0]===p.status)[1]}</span></p>
+ ${meta.length?`<div class="card"><h2>Materials</h2><table>${meta.map(([k,v])=>`<tr><td class="mute">${k}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</table></div>`:''}
+ ${used.length?`<div class="card"><h2>Stitches used <span class="small mute">(${p.terms})</span></h2><table>${used.map(s=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[T])}</td></tr>`).join('')}</table></div>`:''}
+ <div class="card"><h2>Pattern</h2><div class="prow start"><span class="rn">Start</span><span>${p.start==='ring'?'Magic ring (MR)':`Chain ${esc(p.chains||'—')}`}</span></div>
+ ${rows.length?rows.map((r,i)=>`<div class="prow"><span class="rn">R${i+1}</span><span class="grow">${esc(r.t)}</span>${r.c?`<span class="cnt">(${esc(r.c)})</span>`:''}</div>`).join(''):'<p class="mute small">No rows written yet.</p>'}</div>
+ ${p.notes?`<div class="card"><h2>Notes</h2><p style="white-space:pre-wrap">${esc(p.notes)}</p></div>`:''}
+ <div class="row"><button class="btn grow" id="pCopy">Copy pattern</button><a class="btn sage grow" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(patText(p))}">${ic('wa',16)} Share</a></div>
+ <div class="row" style="margin-top:10px"><button class="btn pri grow" id="pCount">${ic('counter',18)} Count rows for this</button>${window.top===window?'<button class="btn grow" id="pPrint">Print / PDF</button>':''}</div>`;
+ $('#pCopy').onclick=()=>copy(patText(p));
+ $('#pCount').onclick=()=>{let c=S.counters.find(c=>c.pid===p.id);if(!c){c={id:uid(),pid:p.id,name:(p.name||'Pattern').slice(0,40),n:0,rep:0,goal:rows.length};S.counters.push(c)}else c.goal=rows.length;CI=S.counters.indexOf(c);save();location.hash='counter'};
+ const pr=$('#pPrint');if(pr)pr.onclick=()=>window.print();
+ loadImgs();
+}
+function vPedit(id){
+ const p=pFind(id);if(!p){location.hash='patterns';return}
+ const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+ const abbrs=STITCH.map(abbrOf);
+ $('#app').innerHTML=`<div class="row"><h1 class="grow">${p.name?'Edit project':'New project'}</h1><a class="btn sm" href="#pat-${p.id}">Done</a></div>
+ <div class="card"><h2>Finished project photos</h2><div class="gal edit" id="ph">${p.photos.map((k,i)=>`<div class="pimg"><img data-img="${k}" alt=""><button class="x xo" data-rm="${i}" aria-label="Remove photo">×</button></div>`).join('')}
+ ${p.photos.length<4?`<label class="pimg add">${ic('plus',28)}<span class="tiny">Add photo</span><input type="file" accept="image/*" id="phIn" style="position:absolute;inset:0;opacity:0"></label>`:''}</div><p class="tiny mute">Up to 4 photos. They are saved on this phone.</p></div>
+ <div class="card"><label class="f">Project name<input id="e_name" value="${esc(p.name)}" placeholder="e.g. Sunflower coaster"></label>
+ <div class="g2"><label class="f">Category<select id="e_cat">${opt(CATS,p.cat)}</select></label><label class="f">Status<select id="e_status">${PST.map(([k,t])=>`<option value="${k}" ${p.status===k?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label class="f">Level<select id="e_level">${opt(LEVELS,p.level)}</select></label><label class="f">Crochet terms<select id="e_terms">${opt(['US','UK'],p.terms)}</select></label></div>
+ <label class="f">Yarn (brand, weight, colours)<input id="e_yarn" value="${esc(p.yarn)}" placeholder="e.g. Milk cotton, DK (3), yellow + brown"></label>
+ <div class="g2"><label class="f">Hook size<select id="e_hook"><option value="">Choose…</option>${HOOKS.map(h=>`<option ${p.hook===h[0]+' mm'?'selected':''}>${h[0]} mm</option>`).join('')}</select></label><label class="f">Finished size<input id="e_size" value="${esc(p.size)}" placeholder="e.g. 10 cm across"></label></div>
+ <label class="f">Gauge (optional)<input id="e_gauge" value="${esc(p.gauge)}" placeholder="e.g. 18 sc × 20 rows = 10 cm"></label></div>
+ <div class="card"><h2>Stitches used</h2><p class="tiny mute">Tap every stitch this pattern uses. Their full names are added to the pattern for you.</p>
+ <div class="chips">${abbrs.map(a=>`<button class="chip ${p.stitches.includes(a)?'on':''}" data-st="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>
+ <div class="card"><h2>Pattern</h2>
+ <div class="row"><div class="seg"><button data-sp="chain" class="${p.start==='chain'?'on':''}">Start with chains</button><button data-sp="ring" class="${p.start==='ring'?'on':''}">Magic ring</button></div>
+ ${p.start==='chain'?`<label class="f" style="margin:0;flex:1;min-width:120px">How many chains<input id="e_chains" inputmode="numeric" value="${esc(p.chains)}" placeholder="e.g. 21"></label>`:''}</div>
+ <p class="tiny mute" style="margin-top:12px">Write each row or round. Tap a stitch below to add it where you are typing. The number box is the stitch count at the end of the row.</p>
+ <div class="chips" id="ins">${(p.stitches.length?p.stitches:['ch','sc','inc','dec','sl st']).map(a=>`<button class="chip" data-in="${esc(a)}">+ ${esc(a)}</button>`).join('')}<button class="chip" data-in="[ ] x ">+ repeat</button></div>
+ <div id="rows">${p.rows.map((r,i)=>`<div class="rrow"><span class="rn">R${i+1}</span><textarea data-rt="${i}" rows="2" placeholder="${i===0?(p.start==='ring'?'6 sc in MR':'sc in 2nd ch from hook and across'):'2 sc in each st'}">${esc(r.t)}</textarea><input data-rc="${i}" inputmode="numeric" value="${esc(r.c)}" placeholder="sts" aria-label="Stitch count"><div class="rbtn"><button class="x" data-rd="${i}" aria-label="Copy row" title="Repeat this row">⧉</button><button class="x" data-rx="${i}" aria-label="Delete row">×</button></div></div>`).join('')}</div>
+ <button class="btn wide" id="rAdd" style="margin-top:10px">${ic('plus',16)} Add row</button></div>
+ <div class="card"><label class="f" style="margin:0">Notes (assembly, colour changes, tips)<textarea id="e_notes" placeholder="e.g. Stuff firmly before round 12. Sew the petals with a yarn needle.">${esc(p.notes)}</textarea></label></div>
+ <div class="row"><button class="btn" id="pDel" style="color:var(--rose)">Delete project</button><span class="grow"></span><a class="btn pri" href="#pat-${p.id}">Save & view</a></div>`;
+ const touch=()=>{p.updated=Date.now();save()};
+ [['name',80],['yarn',120],['size',60],['gauge',80],['notes',3000]].forEach(([k,n])=>$('#e_'+k).oninput=e=>{p[k]=e.target.value.slice(0,n);touch()});
+ ['cat','status','level','terms','hook'].forEach(k=>$('#e_'+k).onchange=e=>{p[k]=e.target.value;touch()});
+ const ch=$('#e_chains');if(ch)ch.oninput=e=>{p.chains=e.target.value.replace(/[^\d]/g,'').slice(0,5);touch()};
+ $$('[data-sp]').forEach(b=>b.onclick=()=>{p.start=b.dataset.sp;touch();keepScroll(()=>vPedit(id))});
+ $$('[data-st]').forEach(b=>b.onclick=()=>{const a=b.dataset.st;p.stitches=p.stitches.includes(a)?p.stitches.filter(x=>x!==a):[...p.stitches,a];touch();keepScroll(()=>vPedit(id))});
+ let last=null;
+ $$('[data-rt]').forEach(t=>{t.onfocus=()=>last=t;t.oninput=()=>{p.rows[+t.dataset.rt].t=t.value.slice(0,600);touch()}});
+ $$('[data-rc]').forEach(t=>t.oninput=()=>{p.rows[+t.dataset.rc].c=t.value.slice(0,8);touch()});
+ $$('[data-in]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const t=last||$$('[data-rt]').slice(-1)[0];if(!t)return;const ins=b.dataset.in,s0=t.selectionStart??t.value.length,before=t.value.slice(0,s0),after=t.value.slice(t.selectionEnd??s0);const pre=before&&!/\s$/.test(before)?' ':'';t.value=before+pre+ins+(ins.endsWith(' ')?'':' ')+after;const pos=(before+pre+ins).length+(ins.endsWith(' ')?0:1);t.focus();t.setSelectionRange(pos,pos);t.oninput()}});
+ $$('[data-rd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rd;p.rows.splice(i+1,0,{...p.rows[i]});touch();keepScroll(()=>vPedit(id))});
+ $$('[data-rx]').forEach(b=>b.onclick=()=>{p.rows.splice(+b.dataset.rx,1);if(!p.rows.length)p.rows.push({t:'',c:''});touch();keepScroll(()=>vPedit(id))});
+ $('#rAdd').onclick=()=>{p.rows.push({t:'',c:''});touch();keepScroll(()=>{vPedit(id);const ts=$$('[data-rt]');ts[ts.length-1].focus()})};
+ const pi=$('#phIn');if(pi)pi.onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Adding photo…');try{const d=await shrink(f);const k='img-'+uid();await IMG.put(k,d);p.photos.push(k);touch();keepScroll(()=>vPedit(id));toast('Photo added')}catch(_){toast('Could not read that photo')}};
+ $$('[data-rm]').forEach(b=>b.onclick=e=>{e.preventDefault();const i=+b.dataset.rm,k=p.photos[i];p.photos.splice(i,1);IMG.del(k);touch();keepScroll(()=>vPedit(id))});
+ $('#pDel').onclick=()=>confirmBox(`Delete "${p.name||'this project'}" and its photos?`,()=>{p.photos.forEach(k=>IMG.del(k));S.patterns=S.patterns.filter(x=>x.id!==p.id);save();location.hash='patterns'});
+ loadImgs();
+}
+function keepScroll(fn){const y=scrollY;fn();scrollTo(0,y)}
+
 /* ---------- tools ---------- */
 function vTools(){
- const t=[['counter','Row counter','Count rows and repeats','counter','rose'],['plan','90-day business plan',`${planPct()}% done`,'plan','blue'],['first','First-order checklist','From DM to review','check','sage'],['hooks','Hook sizes','mm · US · UK','hook','gold'],['yarn','Yarn weights','Which hook for which yarn','chart','rose'],['stitches','Stitch terms','US ↔ UK abbreviations','book','sage'],['gauge','Gauge calculator','How many stitches & rows','ruler','blue'],['setup','Settings & backup','Shop, currency, save data','star','gold']];
+ const t=[['patterns','My patterns',`${S.patterns.length} project${S.patterns.length===1?'':'s'}`,'book','sage'],['counter','Row counter','Count rows and repeats','counter','rose'],['plan','90-day business plan',`${planPct()}% done`,'plan','blue'],['first','First-order checklist','From DM to review','check','sage'],['hooks','Hook sizes','mm · US · UK','hook','gold'],['yarn','Yarn weights','Which hook for which yarn','chart','rose'],['stitches','Stitch terms','US ↔ UK abbreviations','book','sage'],['gauge','Gauge calculator','How many stitches & rows','ruler','blue'],['setup','Settings & backup','Shop, currency, save data','star','gold']];
  $('#app').innerHTML=`<h1>Tools</h1><p class="mute">Everything a crocheter reaches for, in one place.</p><div class="tiles">${t.map(([h,a,b,i,c])=>`<a class="tile" href="#${h}"><span class="ic" style="background:var(--${c}b);color:var(--${c})">${ic(i)}</span><b>${a}</b><span>${b}</span></a>`).join('')}</div>`}
 let wake=null;
 async function keepAwake(on){try{if(on&&'wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
@@ -427,15 +553,15 @@ function vSettings(){
  <label class="f">Advance %<input id="s_adv" inputmode="numeric" value="${esc(s.advance)}"></label><label class="f">Usual making days<input id="s_days" inputmode="numeric" value="${esc(s.days)}"></label></div>
  <label class="f">Payment details for replies (bank, JazzCash, Easypaisa)<textarea id="s_acc" placeholder="JazzCash 03xx-xxxxxxx (Name)">${esc(s.account||'')}</textarea></label>
  <button class="btn pri wide" id="sSave" style="margin-top:14px">Save</button></div>
- <div class="card"><h2>Backup</h2><p class="small mute">Everything is saved only on this phone. Download a backup file now and then, so you never lose your orders.</p>
+ <div class="card"><h2>Backup</h2><p class="small mute">Everything is saved only on this phone. Download a backup file now and then, so you never lose your orders. The downloaded file includes pattern photos; Copy backup saves everything except photos.</p>
  <div class="row"><button class="btn grow" id="bOut">Download backup</button><button class="btn grow" id="bCopy">Copy backup</button></div>
  <div class="row" style="margin-top:10px"><label class="btn grow" style="position:relative">Restore from file<input type="file" id="bIn" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;margin:0"></label><button class="btn grow" id="bPaste">Restore from text</button></div></div>
- <div class="card"><h2>About</h2><p class="small">Crochet Studio by <b>The Crocheted Knot</b> (@The_Crocheted_knot). Orders, pricing, replies and tools for every crocheter. Works offline once opened.</p><p class="small mute">${S.orders.length} orders · ${S.products.length} products · ${S.counters.length} counters</p>
+ <div class="card"><h2>About</h2><p class="small">Crochet Studio by <b>The Crocheted Knot</b> (@The_Crocheted_knot). Orders, pricing, replies and tools for every crocheter. Works offline once opened.</p><p class="small mute">${S.orders.length} orders · ${S.patterns.length} patterns · ${S.products.length} products · ${S.counters.length} counters</p>
  <button class="btn sm" id="sWipe" style="color:var(--rose)">Delete all data</button></div>`;
  $('#sSave').onclick=()=>{const g=k=>$('#s_'+k).value.trim();Object.assign(s,{name:g('name').slice(0,40),shop:g('shop').slice(0,60),cur:g('cur'),rate:num(g('rate')),advance:Math.min(100,Math.max(0,parseInt(g('adv'))||0)),days:Math.max(1,parseInt(g('days'))||7),account:g('acc').slice(0,300)});save();toast('Saved')};
  if(window.top!==window)$('#bOut').style.display='none';
- $('#bOut').onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`crochet-studio-backup-${dkey(today())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
- const restore=txt=>{try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.orders))throw 0;confirmBox('Replace everything on this phone with this backup?',()=>{S=Object.assign(DEF(),d);S.settings=Object.assign(DEF().settings,d.settings||{});save();toast('Backup restored');vSettings()},'Restore')}catch(_){toast('That is not a Crochet Studio backup')}};
+ $('#bOut').onclick=async()=>{const images={};for(const p of S.patterns)for(const k of p.photos){const v=await IMG.get(k);if(v)images[k]=v}const b=new Blob([JSON.stringify(Object.assign({},S,{images}))],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`crochet-studio-backup-${dkey(today())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ const restore=txt=>{try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.orders))throw 0;confirmBox('Replace everything on this phone with this backup?',()=>{const imgs=d.images||{};delete d.images;S=Object.assign(DEF(),d);S.settings=Object.assign(DEF().settings,d.settings||{});Object.entries(imgs).forEach(([k,v])=>IMG.put(k,v));save();toast('Backup restored');vSettings()},'Restore')}catch(_){toast('That is not a Crochet Studio backup')}};
  $('#bIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f)};
  $('#bCopy').onclick=()=>copy(JSON.stringify(S));
  $('#bPaste').onclick=()=>openSheet(`<h2>Restore from text</h2><p class="small mute">Paste the backup text you copied earlier.</p><textarea id="bt" style="min-height:160px"></textarea><div class="row" style="margin-top:12px"><button class="btn grow" id="btc">Cancel</button><button class="btn pri grow" id="btr">Restore</button></div>`,sh=>{sh.querySelector('#btc').onclick=closeSheet;sh.querySelector('#btr').onclick=()=>{const v=sh.querySelector('#bt').value;closeSheet();setTimeout(()=>restore(v),300)}});
