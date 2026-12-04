@@ -139,7 +139,10 @@ const DEF=()=>({v:1,settings:{shop:'',name:'',cur:'Rs',rate:200,wa:'',lang:'ru',
 let S;
 try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'null')||{})}catch(e){S=DEF()}
 S.settings=Object.assign(DEF().settings,S.settings||{});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let SAVE_OK=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));SAVE_OK=localStorage.getItem(KEY)!==null}catch(e){SAVE_OK=false}if(!SAVE_OK)toastOnce();return SAVE_OK}
+let _warned=false;function toastOnce(){if(_warned)return;_warned=true;setTimeout(()=>toast('⚠ This screen can’t save. Open the app link in Safari or Chrome.'),300)}
+const STORE_OK=(()=>{try{localStorage.setItem('cs-test','1');const ok=localStorage.getItem('cs-test')==='1';localStorage.removeItem('cs-test');return ok}catch(e){return false}})();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -240,7 +243,7 @@ function vHome(){
  const step=planNext();
  const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
  $('#app').innerHTML=`<h1>${greet}${st.name?`, ${esc(st.name)}`:''} 🧶</h1><p class="mute">${st.shop?esc(st.shop)+' · ':''}${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p>
- ${!st.shop?`<div class="hint">👋 New here? Add your name, shop and currency in <a href="#setup">Settings</a> so your replies and prices fill in automatically.</div>`:''}
+ ${STORE_OK?'':'<div class="hint" style="background:var(--roseb)">⚠ This screen can’t save. Open <b>nida-kashif.github.io/crochet_studio-</b> in Safari or Chrome, or install the app, so your orders and patterns are kept.</div>'}${!st.shop?`<div class="hint">👋 New here? Add your name, shop and currency in <a href="#setup">Settings</a> so your replies and prices fill in automatically.</div>`:''}
  <div class="stats"><div class="stat"><b>${act.length}</b><span>Active orders</span></div><div class="stat"><b>${due.length}</b><span>Due in 7 days</span></div>
  <div class="stat"><b class="money">${money(earned)}</b><span>Delivered this month</span></div><div class="stat"><b class="money">${money(pending)}</b><span>Still to collect</span></div></div>
  <div class="card"><div class="row"><h2 class="grow" style="margin:0">Due soon</h2><a class="btn sm" href="#orders">All orders</a></div>
@@ -368,9 +371,9 @@ function vReplies(){
 /* ---------- photos (IndexedDB, with memory fallback) ---------- */
 const IMG={mem:{},db:null,
  open(){if(this.db)return Promise.resolve(this.db);return new Promise(res=>{try{const r=indexedDB.open('crochetstudio-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>res(null)}catch(e){res(null)}})},
- async put(k,v){this.mem[k]=v;const db=await this.open();if(!db)return;try{db.transaction('img','readwrite').objectStore('img').put(v,k)}catch(e){}},
- async get(k){if(this.mem[k])return this.mem[k];const db=await this.open();if(!db)return null;return new Promise(res=>{try{const r=db.transaction('img').objectStore('img').get(k);r.onsuccess=()=>{if(r.result)this.mem[k]=r.result;res(r.result||null)};r.onerror=()=>res(null)}catch(e){res(null)}})},
- async del(k){delete this.mem[k];const db=await this.open();if(!db)return;try{db.transaction('img','readwrite').objectStore('img').delete(k)}catch(e){}}};
+ async put(k,v){this.mem[k]=v;const db=await this.open();if(!db){try{localStorage.setItem('csimg-'+k,v)}catch(e){toast('Photo could not be saved on this screen')}return}try{db.transaction('img','readwrite').objectStore('img').put(v,k)}catch(e){try{localStorage.setItem('csimg-'+k,v)}catch(_){}}},
+ async get(k){if(this.mem[k])return this.mem[k];try{const l=localStorage.getItem('csimg-'+k);if(l){this.mem[k]=l;return l}}catch(e){}const db=await this.open();if(!db)return null;return new Promise(res=>{try{const r=db.transaction('img').objectStore('img').get(k);r.onsuccess=()=>{if(r.result)this.mem[k]=r.result;res(r.result||null)};r.onerror=()=>res(null)}catch(e){res(null)}})},
+ async del(k){delete this.mem[k];try{localStorage.removeItem('csimg-'+k)}catch(e){}const db=await this.open();if(!db)return;try{db.transaction('img','readwrite').objectStore('img').delete(k)}catch(e){}}};
 function shrink(file,max=1280){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 function loadImgs(root=document){root.querySelectorAll('img[data-img]').forEach(async el=>{const v=await IMG.get(el.dataset.img);if(v){el.src=v;el.parentElement.classList.add('has')}})}
 
@@ -429,7 +432,8 @@ function vPedit(id){
  const p=pFind(id);if(!p){location.hash='patterns';return}
  const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
  const abbrs=STITCH.map(abbrOf);
- $('#app').innerHTML=`<div class="row"><h1 class="grow">${p.name?'Edit project':'New project'}</h1><a class="btn sm" href="#pat-${p.id}">Done</a></div>
+ $('#app').innerHTML=`<div class="row"><h1 class="grow">${p.name?'Edit project':'New project'}</h1><span class="small" id="svst" style="color:var(--sage);font-weight:700">${STORE_OK?'Saved ✓':''}</span><button class="btn sm pri" id="pSaveTop">Save</button></div>
+ ${STORE_OK?'':'<div class="hint" style="background:var(--roseb)">⚠ This screen can’t save your work. Open <b>nida-kashif.github.io/crochet_studio-</b> in Safari or Chrome (or the installed app) to keep your patterns.</div>'}
  <div class="card"><h2>Finished project photos</h2><div class="gal edit" id="ph">${p.photos.map((k,i)=>`<div class="pimg"><img data-img="${k}" alt=""><button class="x xo" data-rm="${i}" aria-label="Remove photo">×</button></div>`).join('')}
  ${p.photos.length<4?`<label class="pimg add">${ic('plus',28)}<span class="tiny">Add photo</span><input type="file" accept="image/*" id="phIn" style="position:absolute;inset:0;opacity:0"></label>`:''}</div><p class="tiny mute">Up to 4 photos. They are saved on this phone.</p></div>
  <div class="card"><label class="f">Project name<input id="e_name" value="${esc(p.name)}" placeholder="e.g. Sunflower coaster"></label>
@@ -448,8 +452,10 @@ function vPedit(id){
  <div id="rows">${p.rows.map((r,i)=>`<div class="rrow"><span class="rn">R${i+1}</span><textarea data-rt="${i}" rows="2" placeholder="${i===0?(p.start==='ring'?'6 sc in MR':'sc in 2nd ch from hook and across'):'2 sc in each st'}">${esc(r.t)}</textarea><input data-rc="${i}" inputmode="numeric" value="${esc(r.c)}" placeholder="sts" aria-label="Stitch count"><div class="rbtn"><button class="x" data-rd="${i}" aria-label="Copy row" title="Repeat this row">⧉</button><button class="x" data-rx="${i}" aria-label="Delete row">×</button></div></div>`).join('')}</div>
  <button class="btn wide" id="rAdd" style="margin-top:10px">${ic('plus',16)} Add row</button></div>
  <div class="card"><label class="f" style="margin:0">Notes (assembly, colour changes, tips)<textarea id="e_notes" placeholder="e.g. Stuff firmly before round 12. Sew the petals with a yarn needle.">${esc(p.notes)}</textarea></label></div>
- <div class="row"><button class="btn" id="pDel" style="color:var(--rose)">Delete project</button><span class="grow"></span><a class="btn pri" href="#pat-${p.id}">Save & view</a></div>`;
- const touch=()=>{p.updated=Date.now();save()};
+ <div class="row"><button class="btn" id="pDel" style="color:var(--rose)">Delete project</button><span class="grow"></span><button class="btn pri" id="pSaveBot">Save pattern</button></div>`;
+ const touch=()=>{p.updated=Date.now();const ok=save();const e=$('#svst');if(e){e.textContent=ok?'Saved ✓':'Not saved';e.style.color=ok?'var(--sage)':'var(--rose)'}};
+ const finish=()=>{if(!p.name.trim()){p.name='Untitled project'}p.updated=Date.now();if(save()){toast('Pattern saved ✓');location.hash='pat-'+p.id}else toast('⚠ Not saved on this screen. Open the app in Safari or Chrome.')};
+ $('#pSaveTop').onclick=finish;$('#pSaveBot').onclick=finish;
  [['name',80],['yarn',120],['size',60],['gauge',80],['notes',3000]].forEach(([k,n])=>$('#e_'+k).oninput=e=>{p[k]=e.target.value.slice(0,n);touch()});
  ['cat','status','level','terms','hook'].forEach(k=>$('#e_'+k).onchange=e=>{p[k]=e.target.value;touch()});
  const ch=$('#e_chains');if(ch)ch.oninput=e=>{p.chains=e.target.value.replace(/[^\d]/g,'').slice(0,5);touch()};
