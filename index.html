@@ -5,6 +5,7 @@
 <title>Crochet Studio</title>
 <meta name="theme-color" content="#fbf6ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1d1917" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Crochet Studio by The Crocheted Knot: orders, pricing, ready replies, row counter and charts for every crocheter.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -119,6 +120,10 @@ details summary{cursor:pointer;font-weight:700}
 .rrow .rn{padding-top:14px}.rrow textarea{min-height:52px;margin:0}.rrow input{margin:0;text-align:center;padding:11px 4px}
 .rbtn{display:flex;flex-direction:column}.rbtn .x{padding:2px 6px;font-size:20px}
 @media print{header,nav.tabs,.btn,#toast{display:none!important}.card{border:0;padding:0}body{background:#fff;color:#000}}
+#gate{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;padding:calc(30px + env(safe-area-inset-top)) 24px 30px}
+#gate .gbox{max-width:400px;margin:0 auto;text-align:center}
+#gate .gbox>svg{width:88px!important;height:88px!important;display:block;margin:0 auto 6px}
+#gate input{text-align:center;font-size:22px;letter-spacing:2px;text-transform:uppercase;margin:16px 0 10px}
 @media (max-width:380px){.g3{grid-template-columns:1fr 1fr}.big{font-size:38px}}
 </style>
 </head><body>
@@ -574,8 +579,25 @@ function vSettings(){
  $('#sWipe').onclick=()=>confirmBox('Delete all orders, products, counters and settings on this phone?',()=>{S=DEF();save();route()});
 }
 
+/* ---------- access code ---------- */
+const AH=["e0a9692cfd0639215f89", "22c619baa3ab97a75085", "b09d87583073c371df3e", "ea0d555083792fe25b2b", "aba50449fb3627547f6d", "c7bac91a07e66680a5ff", "017fea2aba915e16ab23", "0ffce7b933ab8efe1f2c", "9cf1146af1ecd3850e8b", "3a01fd685afbddf192d2", "7515e7429c9a78b52ef0", "da08b201491474efea20", "92971ec46042f9131b1e", "cf5316753311b413a304", "a112a29d8410b08847b4", "92a2481caf0474b0095c", "ee5fa0d250853630397a", "7417da9fd14ebc898d8e", "5a7e06a57a03b2b0146f", "ffec65cee060b9acfd10", "8f0692ce1a89eb9324c6", "1e42f86dde256e6d1580", "527c3ffe79a89c233a72", "ca7341c5442e036a5e56", "6aa462e6cda9322b5807", "4b47b6f62290eeab59f6", "494a3da2cd061dc005fd", "1e617ee74e7db0633d75", "28c442bef236e901c5a3", "a2cbea9bbcb386c5235b", "b960bbf2cd056252dd30", "6850f915a728f6cbf064", "7841a28844e70b431815", "3a90e673381fe2036ae9", "e9c99d9db89dc404f3d4", "40c40c5a6ae522d13222", "70d4e27ef328ee178ad1", "ec68b4cbaf5dd737d4d9", "89123f05e01af3ac3672", "7c3c2e6497825f6ff643", "126453369feb6a2cb90b", "ec1e5bdec945c43f6ce6", "bcd70ffbc4deac7f257a", "8971a9058b76100b84d1", "5a9ed4037eb3b50fa5e4", "2952630c119540a7c6df", "883b6311f1568964f7ee", "d29e5858da69a8deca68", "2d00030d961a8c8f9bb6", "f42b42fd548d292552a4", "d8c9a25208d27a2ef254", "c3819cee10c860e5093b", "97b46ce1ab138995d8c7", "52910bd232509dc2e0f7", "58286cb0ca5c3f5e00af", "3157f7174a722bdf4c2e", "77cfeaaa2bd06b0d2877", "5191ddfcb22b02f0b596", "3f80e95fa36d65e0dbfe", "209038d8c1458f501f55", "da2e2347b37262796710", "03bbc7ae15de6ec9599d", "5067806053cdaab58924", "dcffa4bdef63e98811c5", "8af327c39058193ac506", "af5e0ea7c3c22e9e978b", "a0c0885e72945316506e", "9c1db131aa214229d9fd", "8d6fec8c6be0b4f4c16b", "24c4b9f4300f20ea4720", "a58c3e8c7ae08609b082", "11525639db2092a347f1", "ff08a9ff4e7e48c32dd2", "503346327b08da3a3801", "9fa0db9090455b0a81ad", "5f8abfff1926676a25ff", "d8520426646fb409ddda", "362bfe0580136f9bdb52", "6816a295b21653155b37", "88f41b4faa36c79ec910", "c91dba0f53626881d394", "5eba2d080c2f8c712b79", "0b93ec32230f1350505f", "9a0f1f666cbea8933fba", "2523be90a2e89b09944f", "b2676e7532818002a7f1", "6b6fd502ca3a4aa96c9b", "d61f20a15d41e6455abb", "af9d89f2c2882f060bca", "550bd7928eaba20b3777", "87a8da453665a7ca6355", "c33db4fb1320b2eab267", "91286cae3ebdb1101acf", "8ffe16b2efe9615528a4", "915d3f96ac45ef76b3f2", "c0f2386a3c9888da6260", "d8a7a3cd07c2b89e0515", "7433674da0ef492403bd", "2848c5a9b683ba995ee3", "c40743f42997854775c3"];const ASALT='crochet-studio-knot-2026';
+async function ahash(c){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ASALT+c));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,20)}
+function unlocked(){try{return AH.includes(localStorage.getItem('cs-unlock'))}catch(e){return false}}
+function gate(){
+ const g=document.createElement('div');g.id='gate';
+ g.innerHTML=`<div class="gbox">${document.querySelector('header .logo').outerHTML}<h1>Crochet Studio</h1><p class="mute">by The Crocheted Knot</p>
+ <p style="margin-top:18px">Enter the access code you received after payment.</p>
+ <input id="gc" placeholder="CS-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn pri wide" id="gb">Unlock</button>
+ <p class="small" id="gm" style="min-height:22px;margin-top:10px"></p>
+ <div class="card small" style="text-align:left;margin-top:18px"><b>Don’t have a code?</b><br>Send a DM with the word <b>STUDIO</b> to <b>@The_Crocheted_knot</b> on Instagram.<br><span class="mute">Rs 500 in Pakistan · $20 worldwide · one-time payment</span></div></div>`;
+ document.body.appendChild(g);
+ const go=async()=>{const c=$('#gc').value.trim().toUpperCase().replace(/\s+/g,'');if(!c)return;let h='';try{h=await ahash(c)}catch(e){}
+  if(AH.includes(h)){try{localStorage.setItem('cs-unlock',h)}catch(e){}g.remove();route();toast('Welcome to Crochet Studio 🧶')}else{$('#gm').textContent='That code is not right. Check it and try again.';$('#gm').style.color='var(--rose)'}};
+ $('#gb').onclick=go;$('#gc').onkeydown=e=>{if(e.key==='Enter')go()};
+}
 /* ---------- start ---------- */
 route();
+if(window.top===window&&!unlocked())gate();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claudeusercontent|claude\.ai/.test(location.host)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body></html>
