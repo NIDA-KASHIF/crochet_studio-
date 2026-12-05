@@ -111,6 +111,7 @@ details summary{cursor:pointer;font-weight:700}
 .gal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin:12px 0}
 .gal .pimg.big{aspect-ratio:4/5}
 .gal.edit{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+.vbox{margin:10px 0}.vbox video{width:100%;max-height:70vh;border-radius:14px;background:#000;display:block}.vmiss{display:none}.vbox.missing video{display:none}.vbox.missing .vmiss{display:block}
 .pimg.add{border:2px dashed var(--line);background:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}
 .xo{position:absolute;top:4px;right:4px;background:#000a;color:#fff;border-radius:50%;width:28px;height:28px;padding:0;font-size:18px;line-height:28px}
 .prow{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
@@ -380,7 +381,17 @@ const IMG={mem:{},db:null,
  async get(k){if(this.mem[k])return this.mem[k];try{const l=localStorage.getItem('csimg-'+k);if(l){this.mem[k]=l;return l}}catch(e){}const db=await this.open();if(!db)return null;return new Promise(res=>{try{const r=db.transaction('img').objectStore('img').get(k);r.onsuccess=()=>{if(r.result)this.mem[k]=r.result;res(r.result||null)};r.onerror=()=>res(null)}catch(e){res(null)}})},
  async del(k){delete this.mem[k];try{localStorage.removeItem('csimg-'+k)}catch(e){}const db=await this.open();if(!db)return;try{db.transaction('img','readwrite').objectStore('img').delete(k)}catch(e){}}};
 function shrink(file,max=1280){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
-function loadImgs(root=document){root.querySelectorAll('img[data-img]').forEach(async el=>{const v=await IMG.get(el.dataset.img);if(v){el.src=v;el.parentElement.classList.add('has')}})}
+const VURL={};
+function loadVids(root=document){root.querySelectorAll('video[data-vid]').forEach(async el=>{const k=el.dataset.vid;if(!VURL[k]){const v=await IMG.get(k);if(!v){el.closest('.vbox')?.classList.add('missing');return}VURL[k]=URL.createObjectURL(v)}el.src=VURL[k]})}
+async function addVideo(p,f,done){
+ if(!f)return;if(!/^video\//.test(f.type)){toast('Please choose a video file');return}
+ if(f.size>200*1024*1024){toast('This video is over 200 MB. Please trim it first.');return}
+ const db=await IMG.open();if(!db){toast('Videos can’t be saved on this screen. Open the app in Safari or Chrome.');return}
+ toast('Adding video…');const k='vid-'+uid();
+ try{await new Promise((res,rej)=>{const tx=db.transaction('img','readwrite');tx.objectStore('img').put(f,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
+ catch(e){toast('Not enough space on this phone for that video');return}
+ IMG.mem[k]=f;p.videos=p.videos||[];p.videos.push(k);done();toast('Video added')}
+function loadImgs(root=document){loadVids(root);root.querySelectorAll('img[data-img]').forEach(async el=>{const v=await IMG.get(el.dataset.img);if(v){el.src=v;el.parentElement.classList.add('has')}})}
 
 /* ---------- patterns ---------- */
 const PST=[['planning','Planning'],['making','In progress'],['done','Finished']];
@@ -389,7 +400,7 @@ const CATS=['Amigurumi','Bag','Blanket','Clothing','Hat / beanie','Keychain','Fl
 if(!Array.isArray(S.patterns))S.patterns=[];
 const pFind=id=>S.patterns.find(p=>p.id===id);
 const abbrOf=s=>s[0];
-function patNew(){return{id:uid(),name:'',status:'planning',cat:'Amigurumi',level:'Beginner',terms:'US',yarn:'',hook:'',size:'',gauge:'',start:'chain',chains:'',stitches:[],rows:[{t:'',c:''}],notes:'',photos:[],created:dkey(today()),updated:Date.now()}}
+function patNew(){return{id:uid(),name:'',status:'planning',cat:'Amigurumi',level:'Beginner',terms:'US',yarn:'',hook:'',size:'',gauge:'',start:'chain',chains:'',stitches:[],videos:[],rows:[{t:'',c:''}],notes:'',photos:[],created:dkey(today()),updated:Date.now()}}
 function patText(p){
  const T=p.terms==='UK'?2:1,used=STITCH.filter(s=>p.stitches.includes(abbrOf(s)));
  const lines=[`${p.name||'Untitled pattern'}`,`by ${S.settings.shop||'The Crocheted Knot'}`,''];
@@ -407,7 +418,7 @@ function vPatterns(){
  $('#app').innerHTML=`<div class="row"><h1 class="grow">Patterns</h1><button class="btn pri" id="pNew">${ic('plus',18)} New project</button></div>
  <p class="mute small">Write down every project: stitches, chains, each row and a photo of the finished piece.</p>
  <div class="chips">${[['all','All'],...PST].map(([k,t])=>`<button class="chip ${PF===k?'on':''}" data-pf="${k}">${t} <span class="mute">${S.patterns.filter(p=>k==='all'||p.status===k).length}</span></button>`).join('')}</div>
- ${list.length?`<div class="pgrid">${list.map(p=>`<a class="pcard" href="#pat-${p.id}"><div class="pimg">${p.photos[0]?`<img data-img="${p.photos[0]}" alt="">`:''}<span class="ph">${ic('tools',34)}</span></div><div class="pb"><b>${esc(p.name||'Untitled')}</b><span class="tiny mute">${esc(p.cat)} · ${p.rows.filter(r=>r.t.trim()).length} rows</span><span class="tag pst-${p.status}">${PST.find(s=>s[0]===p.status)[1]}</span></div></a>`).join('')}</div>`
+ ${list.length?`<div class="pgrid">${list.map(p=>`<a class="pcard" href="#pat-${p.id}"><div class="pimg">${p.photos[0]?`<img data-img="${p.photos[0]}" alt="">`:''}<span class="ph">${ic('tools',34)}</span></div><div class="pb"><b>${esc(p.name||'Untitled')}</b><span class="tiny mute">${esc(p.cat)} · ${p.rows.filter(r=>r.t.trim()).length} rows${(p.videos||[]).length?` · 🎬 ${p.videos.length}`:''}</span><span class="tag pst-${p.status}">${PST.find(s=>s[0]===p.status)[1]}</span></div></a>`).join('')}</div>`
  :`<div class="card empty">${ic('book',36)}<p>No projects yet. Add your first pattern with its stitches, rows and a photo.</p><button class="btn pri" id="pNew2">Add a project</button></div>`}`;
  $('#pNew').onclick=()=>{const p=patNew();S.patterns.push(p);save();location.hash='pedit-'+p.id};
  const n2=$('#pNew2');if(n2)n2.onclick=$('#pNew').onclick;
@@ -421,6 +432,7 @@ function vPat(id){
  $('#app').innerHTML=`<div class="row"><a class="btn sm" href="#patterns">‹ Patterns</a><span class="grow"></span><a class="btn sm" href="#pedit-${p.id}">Edit</a></div>
  ${p.photos.length?`<div class="gal">${p.photos.map(k=>`<div class="pimg big"><img data-img="${k}" alt="Finished ${esc(p.name)}"></div>`).join('')}</div>`:`<a class="card empty" href="#pedit-${p.id}" style="display:block;text-decoration:none">${ic('plus',28)}<p>Add a photo of the finished project</p></a>`}
  <h1>${esc(p.name||'Untitled pattern')}</h1><p class="mute small">${esc(p.cat)} · <span class="tag pst-${p.status}">${PST.find(s=>s[0]===p.status)[1]}</span></p>
+ ${(p.videos||[]).length?`<div class="card"><h2>Videos</h2>${p.videos.map(k=>`<div class="vbox"><video data-vid="${k}" controls playsinline preload="metadata"></video><p class="tiny mute vmiss">This video is saved on another device.</p></div>`).join('')}</div>`:''}
  ${meta.length?`<div class="card"><h2>Materials</h2><table>${meta.map(([k,v])=>`<tr><td class="mute">${k}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</table></div>`:''}
  ${used.length?`<div class="card"><h2>Stitches used <span class="small mute">(${p.terms})</span></h2><table>${used.map(s=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[T])}</td></tr>`).join('')}</table></div>`:''}
  <div class="card"><h2>Pattern</h2><div class="prow start"><span class="rn">Start</span><span>${p.start==='ring'?'Magic ring (MR)':`Chain ${esc(p.chains||'—')}`}</span></div>
@@ -441,6 +453,9 @@ function vPedit(id){
  ${STORE_OK?'':'<div class="hint" style="background:var(--roseb)">⚠ This screen can’t save your work. Open <b>nida-kashif.github.io/crochet_studio-</b> in Safari or Chrome (or the installed app) to keep your patterns.</div>'}
  <div class="card"><h2>Finished project photos</h2><div class="gal edit" id="ph">${p.photos.map((k,i)=>`<div class="pimg"><img data-img="${k}" alt=""><button class="x xo" data-rm="${i}" aria-label="Remove photo">×</button></div>`).join('')}
  ${p.photos.length<4?`<label class="pimg add">${ic('plus',28)}<span class="tiny">Add photo</span><input type="file" accept="image/*" id="phIn" style="position:absolute;inset:0;opacity:0"></label>`:''}</div><p class="tiny mute">Up to 4 photos. They are saved on this phone.</p></div>
+ <div class="card"><h2>Videos</h2><p class="tiny mute">Add a tutorial, a close-up of a tricky stitch, or a video of the finished piece. Up to 3 videos, each under 200 MB. Saved on this phone.</p>
+ ${(p.videos||[]).map((k,i)=>`<div class="vbox"><video data-vid="${k}" controls playsinline preload="metadata"></video><button class="btn sm" data-vrm="${i}" style="color:var(--rose);margin-top:6px">Remove video</button></div>`).join('')}
+ ${(p.videos||[]).length<3?`<label class="btn wide" style="position:relative;margin-top:8px">${ic('plus',16)} Add video<input type="file" accept="video/*" id="vdIn" style="position:absolute;inset:0;opacity:0"></label>`:''}</div>
  <div class="card"><label class="f">Project name<input id="e_name" value="${esc(p.name)}" placeholder="e.g. Sunflower coaster"></label>
  <div class="g2"><label class="f">Category<select id="e_cat">${opt(CATS,p.cat)}</select></label><label class="f">Status<select id="e_status">${PST.map(([k,t])=>`<option value="${k}" ${p.status===k?'selected':''}>${t}</option>`).join('')}</select></label>
  <label class="f">Level<select id="e_level">${opt(LEVELS,p.level)}</select></label><label class="f">Crochet terms<select id="e_terms">${opt(['US','UK'],p.terms)}</select></label></div>
@@ -473,9 +488,11 @@ function vPedit(id){
  $$('[data-rd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rd;p.rows.splice(i+1,0,{...p.rows[i]});touch();keepScroll(()=>vPedit(id))});
  $$('[data-rx]').forEach(b=>b.onclick=()=>{p.rows.splice(+b.dataset.rx,1);if(!p.rows.length)p.rows.push({t:'',c:''});touch();keepScroll(()=>vPedit(id))});
  $('#rAdd').onclick=()=>{p.rows.push({t:'',c:''});touch();keepScroll(()=>{vPedit(id);const ts=$$('[data-rt]');ts[ts.length-1].focus()})};
+ const vi=$('#vdIn');if(vi)vi.onchange=e=>addVideo(p,e.target.files[0],()=>{touch();keepScroll(()=>vPedit(id))});
+ $$('[data-vrm]').forEach(b=>b.onclick=()=>{const i=+b.dataset.vrm,k=p.videos[i];p.videos.splice(i,1);IMG.del(k);if(VURL[k]){URL.revokeObjectURL(VURL[k]);delete VURL[k]}touch();keepScroll(()=>vPedit(id))});
  const pi=$('#phIn');if(pi)pi.onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Adding photo…');try{const d=await shrink(f);const k='img-'+uid();await IMG.put(k,d);p.photos.push(k);touch();keepScroll(()=>vPedit(id));toast('Photo added')}catch(_){toast('Could not read that photo')}};
  $$('[data-rm]').forEach(b=>b.onclick=e=>{e.preventDefault();const i=+b.dataset.rm,k=p.photos[i];p.photos.splice(i,1);IMG.del(k);touch();keepScroll(()=>vPedit(id))});
- $('#pDel').onclick=()=>confirmBox(`Delete "${p.name||'this project'}" and its photos?`,()=>{p.photos.forEach(k=>IMG.del(k));S.patterns=S.patterns.filter(x=>x.id!==p.id);save();location.hash='patterns'});
+ $('#pDel').onclick=()=>confirmBox(`Delete "${p.name||'this project'}" and its photos?`,()=>{p.photos.forEach(k=>IMG.del(k));(p.videos||[]).forEach(k=>IMG.del(k));S.patterns=S.patterns.filter(x=>x.id!==p.id);save();location.hash='patterns'});
  loadImgs();
 }
 function keepScroll(fn){const y=scrollY;fn();scrollTo(0,y)}
@@ -564,14 +581,14 @@ function vSettings(){
  <label class="f">Advance %<input id="s_adv" inputmode="numeric" value="${esc(s.advance)}"></label><label class="f">Usual making days<input id="s_days" inputmode="numeric" value="${esc(s.days)}"></label></div>
  <label class="f">Payment details for replies (bank, JazzCash, Easypaisa)<textarea id="s_acc" placeholder="JazzCash 03xx-xxxxxxx (Name)">${esc(s.account||'')}</textarea></label>
  <button class="btn pri wide" id="sSave" style="margin-top:14px">Save</button></div>
- <div class="card"><h2>Backup</h2><p class="small mute">Everything is saved only on this phone. Download a backup file now and then, so you never lose your orders. The downloaded file includes pattern photos; Copy backup saves everything except photos.</p>
+ <div class="card"><h2>Backup</h2><p class="small mute">Everything is saved only on this phone. Download a backup file now and then, so you never lose your orders. The downloaded file includes pattern photos; Copy backup saves everything except photos. Videos stay on this phone and are not in backups.</p>
  <div class="row"><button class="btn grow" id="bOut">Download backup</button><button class="btn grow" id="bCopy">Copy backup</button></div>
  <div class="row" style="margin-top:10px"><label class="btn grow" style="position:relative">Restore from file<input type="file" id="bIn" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;margin:0"></label><button class="btn grow" id="bPaste">Restore from text</button></div></div>
  <div class="card"><h2>About</h2><p class="small">Crochet Studio by <b>The Crocheted Knot</b> (@The_Crocheted_knot). Orders, pricing, replies and tools for every crocheter. Works offline once opened.</p><p class="small mute">${S.orders.length} orders · ${S.patterns.length} patterns · ${S.products.length} products · ${S.counters.length} counters</p>
  <button class="btn sm" id="sWipe" style="color:var(--rose)">Delete all data</button></div>`;
  $('#sSave').onclick=()=>{const g=k=>$('#s_'+k).value.trim();Object.assign(s,{name:g('name').slice(0,40),shop:g('shop').slice(0,60),cur:g('cur'),rate:num(g('rate')),advance:Math.min(100,Math.max(0,parseInt(g('adv'))||0)),days:Math.max(1,parseInt(g('days'))||7),account:g('acc').slice(0,300)});save();toast('Saved')};
  if(window.top!==window)$('#bOut').style.display='none';
- $('#bOut').onclick=async()=>{const images={};for(const p of S.patterns)for(const k of p.photos){const v=await IMG.get(k);if(v)images[k]=v}const b=new Blob([JSON.stringify(Object.assign({},S,{images}))],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`crochet-studio-backup-${dkey(today())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ $('#bOut').onclick=async()=>{const images={};for(const p of S.patterns)for(const k of p.photos.filter(k=>!/^vid-/.test(k))){const v=await IMG.get(k);if(v)images[k]=v}const b=new Blob([JSON.stringify(Object.assign({},S,{images}))],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`crochet-studio-backup-${dkey(today())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
  const restore=txt=>{try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.orders))throw 0;confirmBox('Replace everything on this phone with this backup?',()=>{const imgs=d.images||{};delete d.images;S=Object.assign(DEF(),d);S.settings=Object.assign(DEF().settings,d.settings||{});Object.entries(imgs).forEach(([k,v])=>IMG.put(k,v));save();toast('Backup restored');vSettings()},'Restore')}catch(_){toast('That is not a Crochet Studio backup')}};
  $('#bIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f)};
  $('#bCopy').onclick=()=>copy(JSON.stringify(S));
