@@ -23,6 +23,7 @@ Crochet Studio is a free, installable app for every crocheter, whether you croch
 
 ### 📖 Patterns
 - Save every project with up to **4 photos of the finished piece**
+- Add up to **3 videos** per project: a tutorial, a close-up of a tricky stitch or the finished piece (each under 200 MB)
 - Category, status (Planning, In progress, Finished), level, yarn, hook size, finished size and gauge
 - **Stitches used:** tap the stitches the pattern needs; their full names (US or UK terms) are added for you
 - **Start:** a magic ring or a number of chains
